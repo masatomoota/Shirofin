@@ -1,0 +1,26 @@
+--- a/scheduler.cpp
++++ b/scheduler.cpp
+@@ -13,4 +13,5 @@
+ #include "job_p.h"
+ #include "worker_p.h"
++#include "macsmbworker.h"
+ #include "workerconfig.h"
+
+@@ -148,4 +149,17 @@
+
+     QUrl url = SimpleJobPrivate::get(job)->m_url;
++    // Both mounted shares and local files usually have an empty host. Never
++    // hand a share an idle local thread or vice versa.
++    if (!m_idleWorkers.isEmpty() && SimpleJobPrivate::get(job)->m_protocol == QLatin1String("file")) {
++        const bool threaded = Dolphin::useFileWorkerThread(url);
++        for (auto it = m_idleWorkers.begin(); it != m_idleWorkers.end(); ++it) {
++            if ((it.value()->worker_pid() == 0) == threaded) {
++                worker = it.value();
++                m_idleWorkers.erase(it);
++                return worker;
++            }
++        }
++        return nullptr;
++    }
+     // TODO take port, username and password into account
+     QMultiHash<QString, Worker *>::Iterator it = m_idleWorkers.find(url.host());

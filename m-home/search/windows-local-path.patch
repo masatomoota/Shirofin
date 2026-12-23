@@ -1,0 +1,13 @@
+diff --git a/filenamesearch/kio_filenamesearch.cpp b/filenamesearch/kio_filenamesearch.cpp
+index 72e11752..4474b6c4 100644
+--- a/filenamesearch/kio_filenamesearch.cpp
++++ b/filenamesearch/kio_filenamesearch.cpp
+@@ -608,7 +608,7 @@ void FileNameSearchProtocol::searchDir(const QUrl &dirUrl,
+     //  Check whether the directory is local, it may be a smb://share url, if not, let
+     //  KIO::listRecursive handle it. If it is local and not readable, return.
+     if (dirUrl.isLocalFile()) {
+-        QFileInfo dirInfo(dirPath);
++        QFileInfo dirInfo(dirUrl.toLocalFile());
+         if (!dirInfo.isReadable()) {
+             return;
+         }

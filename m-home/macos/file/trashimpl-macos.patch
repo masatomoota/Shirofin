@@ -1,0 +1,433 @@
+--- a/trashimpl.cpp
++++ b/trashimpl.cpp
+@@ -8,2 +8,4 @@
+ #include "trashimpl.h"
++#include "trash_batch.h"
++#include <stdio.h>
+ #include "discspaceutil.h"
+@@ -103,20 +105,14 @@
+ {
+-#ifdef Q_OS_OSX
+-    // For each known trash directory...
+-    if (!m_trashDirectoriesScanned) {
+-        scanTrashDirectories();
+-    }
+-
+-    for (auto it = m_trashDirectories.cbegin(); it != m_trashDirectories.cend(); ++it) {
+-        const QString trashPath = it.value();
+-        QString infoPath = trashPath + QLatin1String("/info");
+-
+-        // qCDebug(KIO_TRASH) << "empty Trash" << trashPath << "; removing infrastructure";
+-        synchronousDel(infoPath, false, true);
+-        synchronousDel(trashPath + QLatin1String("/files"), false, true);
+-        if (trashPath.endsWith(QLatin1String("/KDE.trash"))) {
+-            synchronousDel(trashPath, false, true);
+-        }
+-    }
+-#endif
++    // Only an explicit emptyTrash operation has all volumes in scope. A
++    // concurrent move can reserve .trashinfo before it populates files/.
++    // Never recursively change permissions or remove a newly added payload.
++    for (const QString &path : std::as_const(m_trashDirectories)) {
++        if (!path.endsWith(QLatin1String("/KDE.trash")) || QFileInfo(path).isSymLink()) {
++            continue;
++        }
++        const QDir dir(path);
++        if (dir.rmdir(QStringLiteral("info")) && dir.rmdir(QStringLiteral("files"))) {
++            QDir().rmdir(path);
++        }
++    }
+ }
+@@ -126,2 +122,6 @@
+     const QString trashDir = path.isEmpty() ? trashDirectoryPath(trashId) : path;
++    if (trashDir.isEmpty()) {
++        error(KIO::ERR_TRASH_NOT_AVAILABLE, {});
++        return false;
++    }
+     if (const int err = testDir(trashDir)) {
+@@ -270,3 +270,5 @@
+ #ifdef Q_OS_OSX
+-    createTrashInfrastructure(trashId);
++    if (!createTrashInfrastructure(trashId)) {
++        return false;
++    }
+ #endif
+@@ -363,4 +365,4 @@
+ {
+-    const QString trashPath = trashDirectoryPath(trashId) + QLatin1String("/info/") + fileId + QLatin1String(".trashinfo");
+-    return trashPath;
++    const QString base = trashDirectoryPath(trashId);
++    return base.isEmpty() ? QString() : base + QLatin1String("/info/") + fileId + QLatin1String(".trashinfo");
+ }
+@@ -369,4 +371,4 @@
+ {
+-    const QString trashPath = trashDirectoryPath(trashId) + QLatin1String("/files/") + fileId;
+-    return trashPath;
++    const QString base = trashDirectoryPath(trashId);
++    return base.isEmpty() ? QString() : base + QLatin1String("/files/") + fileId;
+ }
+@@ -375,7 +377,4 @@
+ {
+-#ifdef Q_OS_OSX
+-    createTrashInfrastructure(trashId);
+-#endif
+-
+-    if (QFile::remove(infoPath(trashId, fileId))) {
++    const QString path = infoPath(trashId, fileId);
++    if (!path.isEmpty() && QFile::remove(path)) {
+         fileRemoved();
+@@ -384,3 +383,9 @@
+
++    qCWarning(KIO_TRASH) << "Could not remove trash metadata for" << fileId;
+     return false;
++}
++
++static bool isTrashDirectoryPayload(const QFileInfo &info)
++{
++    return !info.isSymLink() && info.isDir();
+ }
+@@ -395,17 +400,25 @@
+ #ifdef Q_OS_OSX
+-    createTrashInfrastructure(trashId);
++    if (!createTrashInfrastructure(trashId)) {
++        return false;
++    }
+ #endif
+     const QString dest = filesPath(trashId, fileId);
+-    if (!move(origPath, dest)) {
+-        // Maybe the move failed due to no permissions to delete source.
+-        // In that case, delete dest to keep things consistent, since KIO doesn't do it.
+-        if (QFileInfo(dest).isFile()) {
+-            QFile::remove(dest);
++    // The chosen trash is on this volume. A failed move must never remove
++    // an existing payload or fall back to an ambiguous copy-and-delete.
++    if (dest.isEmpty()) {
++        error(KIO::ERR_TRASH_NOT_AVAILABLE, origPath);
++        return false;
++    }
++    const auto from = QFile::encodeName(origPath);
++    const auto to = QFile::encodeName(dest);
++    if (::renamex_np(from.constData(), to.constData(), RENAME_EXCL) != 0) {
++        if (errno == EXDEV) {
++            error(KIO::ERR_TRASH_NOT_AVAILABLE, origPath);
+         } else {
+-            synchronousDel(dest, false, true);
+-        }
+-        return false;
+-    }
+-
+-    if (QFileInfo(dest).isDir()) {
++            error(errno == EEXIST ? KIO::ERR_FILE_ALREADY_EXIST : KIO::ERR_CANNOT_RENAME, origPath);
++        }
++        return false;
++    }
++
++    if (isTrashDirectoryPayload(QFileInfo(dest))) {
+         TrashSizeCache trashSize(trashDirectoryPath(trashId));
+@@ -477,3 +490,5 @@
+ #ifdef Q_OS_OSX
+-    createTrashInfrastructure(trashId);
++    if (!createTrashInfrastructure(trashId)) {
++        return false;
++    }
+ #endif
+@@ -484,3 +499,3 @@
+
+-    if (QFileInfo(dest).isDir()) {
++    if (isTrashDirectoryPayload(QFileInfo(dest))) {
+         TrashSizeCache trashSize(trashDirectoryPath(trashId));
+@@ -555,3 +570,3 @@
+
+-            if (QFileInfo(newFile).isDir()) {
++            if (isTrashDirectoryPayload(QFileInfo(newFile))) {
+                 TrashSizeCache trashSize(trashDirectoryPath(trashId));
+@@ -571,3 +586,5 @@
+ #ifdef Q_OS_OSX
+-    createTrashInfrastructure(trashId);
++    if (!createTrashInfrastructure(trashId)) {
++        return false;
++    }
+ #endif
+@@ -587,3 +604,3 @@
+
+-    const bool isDir = QFileInfo(file).isDir();
++    const bool isDir = isTrashDirectoryPayload(QFileInfo(file));
+     if (!synchronousDel(file, true, isDir)) {
+@@ -632,57 +649,33 @@
+ {
+-    // qCDebug(KIO_TRASH);
+-    // The naive implementation "delete info and files in every trash directory"
+-    // breaks when deleted directories contain files owned by other users.
+-    // We need to ensure that the .trashinfo file is only removed when the
+-    // corresponding files could indeed be removed (#116371)
+-
+-    // On the other hand, we certainly want to remove any file that has no associated
+-    // .trashinfo file for some reason (#167051)
+-
+-    QSet<QString> unremovableFiles;
+-
+-    int myErrorCode = 0;
+-    QString myErrorMsg;
+-    const TrashedFileInfoList fileInfoList = list();
+-    for (const auto &info : fileInfoList) {
+-        const QString filesPath = info.physicalPath;
+-        if (synchronousDel(filesPath, true, true) || m_lastErrorCode == KIO::ERR_DOES_NOT_EXIST) {
+-            QFile::remove(infoPath(info.trashId, info.fileId));
+-        } else {
+-            // error code is set by synchronousDel, let's remember it
+-            // (so that successfully removing another file doesn't erase the error)
+-            myErrorCode = m_lastErrorCode;
+-            myErrorMsg = m_lastErrorMessage;
+-            // and remember not to remove this file
+-            unremovableFiles.insert(filesPath);
+-            qCDebug(KIO_TRASH) << "Unremovable:" << filesPath;
+-        }
+-
+-        TrashSizeCache trashSize(trashDirectoryPath(info.trashId));
+-        trashSize.clear();
+-    }
+-
+-    // Now do the orphaned-files cleanup
+-    for (auto trit = m_trashDirectories.cbegin(); trit != m_trashDirectories.cend(); ++trit) {
+-        // const int trashId = trit.key();
+-        const QString filesDir = trit.value() + QLatin1String("/files");
+-        const QStringList list = listDir(filesDir);
+-        for (const QString &fileName : list) {
+-            if (fileName == QLatin1Char('.') || fileName == QLatin1String("..")) {
+-                continue;
+-            }
+-            const QString filePath = filesDir + QLatin1Char('/') + fileName;
+-            if (!unremovableFiles.contains(filePath)) {
+-                qCWarning(KIO_TRASH) << "Removing orphaned file" << filePath;
+-                QFile::remove(filePath);
+-            }
+-        }
+-    }
+-
+-    m_lastErrorCode = myErrorCode;
+-    m_lastErrorMessage = myErrorMsg;
+-
++    MacTrashBatch batch;
++    const auto entries = list();
++    for (const auto &entry : entries) {
++        batch.add(entry.trashId, entry.fileId, entry.physicalPath, infoPath(entry.trashId, entry.fileId));
++    }
++    int failure = 0;
++    QString message;
++    const bool ok = batch.remove([&](quint64 id, const QString &fileId, const QString &path) {
++        if (filesPath(id, fileId) != path) {
++            failure = KIO::ERR_TRASH_NOT_AVAILABLE;
++            message = fileId;
++            return false;
++        }
++        const bool isDirectory = isTrashDirectoryPayload(QFileInfo(path));
++        if (!synchronousDel(path, true, isDirectory)) {
++            failure = m_lastErrorCode;
++            message = m_lastErrorMessage;
++            return false;
++        }
++        const auto directory = trashDirectoryPath(id);
++        if (isDirectory && !directory.isEmpty()) {
++            TrashSizeCache(directory).remove(fileId);
++        }
++        return true;
++    });
++    deleteEmptyTrashInfrastructure();
+     fileRemoved();
+-
+-    return m_lastErrorCode == 0;
++    if (!ok) {
++        error(failure ? failure : KIO::ERR_CANNOT_DELETE, message);
++    }
++    return ok;
+ }
+@@ -696,4 +689,5 @@
+     TrashedFileInfoList lst;
+-    // For each known trash directory...
+-    for (auto it = m_trashDirectories.cbegin(); it != m_trashDirectories.cend(); ++it) {
++    // infoForFile may refresh the live maps on a concurrent remount.
++    const auto directories = m_trashDirectories;
++    for (auto it = directories.cbegin(); it != directories.cend(); ++it) {
+         const quint64 trashId = it.key();
+@@ -740,2 +734,6 @@
+     info.physicalPath = filesPath(trashId, fileId);
++    if (info.physicalPath.isEmpty()) {
++        error(KIO::ERR_TRASH_NOT_AVAILABLE, fileId);
++        return false;
++    }
+     return readInfoFile(infoPath(trashId, fileId), info, trashId);
+@@ -804,3 +802,3 @@
+     QString filePath = filesPath(trashId, fileId);
+-    if (!relativePath.isEmpty()) {
++    if (!filePath.isEmpty() && !relativePath.isEmpty()) {
+         filePath += QLatin1Char('/') + relativePath;
+@@ -821,6 +819,4 @@
+ {
+-    // For each known trash directory...
+-    if (!m_trashDirectoriesScanned) {
+-        scanTrashDirectories();
+-    }
++    // The worker can outlive a mount change.
++    scanTrashDirectories();
+
+@@ -861,4 +857,2 @@
+     if (isEmpty()) {
+-        deleteEmptyTrashInfrastructure();
+-
+         // the file may have have changed by another trash:/ worker instance
+@@ -878,5 +872,6 @@
+ #ifdef Q_OS_OSX
+-#include <CoreFoundation/CoreFoundation.h>
+-#include <DiskArbitration/DiskArbitration.h>
+-#include <sys/mount.h>
++#include <QCryptographicHash>
++#include <QtEndian>
++#include <sys/attr.h>
++#include <uuid/uuid.h>
+
+@@ -884,39 +879,18 @@
+ {
+-    DADiskRef disk;
+-    CFDictionaryRef descDict;
+-    DASessionRef session = DASessionCreate(NULL);
+-    int devId = -1;
+-    if (session) {
+-        QByteArray mp = QFile::encodeName(mountPoint);
+-        struct statfs statFS;
+-        statfs(mp.constData(), &statFS);
+-        disk = DADiskCreateFromBSDName(kCFAllocatorDefault, session, statFS.f_mntfromname);
+-        if (disk) {
+-            descDict = DADiskCopyDescription(disk);
+-            if (descDict) {
+-                CFNumberRef cfMajor = (CFNumberRef)CFDictionaryGetValue(descDict, kDADiskDescriptionMediaBSDMajorKey);
+-                CFNumberRef cfMinor = (CFNumberRef)CFDictionaryGetValue(descDict, kDADiskDescriptionMediaBSDMinorKey);
+-                int major, minor;
+-                if (CFNumberGetValue(cfMajor, kCFNumberIntType, &major) && CFNumberGetValue(cfMinor, kCFNumberIntType, &minor)) {
+-                    qCWarning(KIO_TRASH) << "major=" << major << " minor=" << minor;
+-                    devId = 1000 * major + minor;
+-                }
+-                CFRelease(cfMajor);
+-                CFRelease(cfMinor);
+-            } else {
+-                qCWarning(KIO_TRASH) << "couldn't get DADiskCopyDescription from" << disk;
+-            }
+-            CFRelease(disk);
+-        } else {
+-            qCWarning(KIO_TRASH) << "DADiskCreateFromBSDName failed on statfs from" << mp;
+-        }
+-        CFRelease(session);
+-    } else {
+-        qCWarning(KIO_TRASH) << "couldn't create DASession";
+-    }
+-
+-    if (devId > -1) {
+-        return {(quint64)devId};
+-    }
+-    return {};
++    // BSD device numbers can be reassigned after unmount. A relative path in
++    // .trashinfo is valid only on the same filesystem that originally held it.
++    struct attrlist attributes{};
++    attributes.bitmapcount = ATTR_BIT_MAP_COUNT;
++    attributes.volattr = ATTR_VOL_INFO | ATTR_VOL_UUID;
++    struct {
++        uint32_t length;
++        uuid_t uuid;
++    } volume{};
++    if (::getattrlist(QFile::encodeName(mountPoint).constData(), &attributes, &volume, sizeof(volume), 0) != 0
++        || volume.length != sizeof(volume) || uuid_is_null(volume.uuid)) {
++        return {};
++    }
++    const auto digest = QCryptographicHash::hash(QByteArrayView(reinterpret_cast<const char *>(volume.uuid), sizeof(volume.uuid)), QCryptographicHash::Sha256);
++    const quint64 id = qFromBigEndian<quint64>(digest.constData());
++    return id ? std::optional<quint64>(id) : std::nullopt;
+ }
+@@ -950,2 +924,13 @@
+     const QString mountPoint = mp->mountPoint();
++    const auto volumeId = idForMountPoint(mountPoint);
++    if (!volumeId) {
++        return {};
++    }
++    if (m_topDirectories.contains(*volumeId) && m_topDirectories.value(*volumeId) != Utils::slashAppended(mountPoint)) {
++        // Do not choose between two simultaneous mounts with the same ID.
++        if (idForMountPoint(m_topDirectories.value(*volumeId)) == volumeId) {
++            return {};
++        }
++        invalidateTrashDirectoriesCache();
++    }
+     const QString trashDir = trashForMountPoint(mountPoint, true);
+@@ -953,3 +938,2 @@
+
+-#ifndef Q_OS_OSX
+     if (trashDir.isEmpty()) {
+@@ -958,6 +942,5 @@
+     }
+-#endif
+
+     auto id = idForTrashDirectory(trashDir);
+-    if (id) {
++    if (id == volumeId) {
+         qCDebug(KIO_TRASH) << "Found Trash dir" << trashDir << "with id" << id.value();
+@@ -968,6 +951,3 @@
+ #ifdef Q_OS_OSX
+-    id = idForMountPoint(mountPoint);
+-    if (id) {
+-        trashId = *id;
+-    }
++    trashId = *volumeId;
+ #else
+@@ -1020,2 +1000,8 @@
+ {
++    // Drop cached external mounts before matching the current volume set.
++    const auto home = m_trashDirectories.value(0);
++    m_trashDirectories.clear();
++    m_trashDirectories.insert(0, home);
++    m_topDirectories.clear();
++    QSet<quint64> ambiguous;
+     const KMountPoint::List lst = KMountPoint::currentMountPoints();
+@@ -1048,2 +1034,8 @@
+
++                if (m_trashDirectories.contains(trashId) || ambiguous.contains(trashId)) {
++                    ambiguous.insert(trashId);
++                    m_topDirectories.remove(trashId);
++                    m_trashDirectories.remove(trashId);
++                    continue;
++                }
+                 insertTrashDir(trashId, trashDir, topDir);
+@@ -1122,4 +1114,5 @@
+                 qCWarning(KIO_TRASH) << "Directory" << trashDir << "exists but didn't pass the security checks, can't use it";
+-            } else if (createIfNeeded && initTrashDirectory(trashDir_c)) {
+-                return trashDir;
++            } else if (createIfNeeded && errno == ENOENT && ::mkdir(trashDir_c.constData(), 0700) == 0) {
++                // Use the same subdirectory as subsequent lookups by a new worker.
++                return trashDir + QStringLiteral("/KDE.trash");
+             }
+@@ -1185,7 +1178,13 @@
+     // and reusing a directory listing from the earlier instance.)
+-    if (!m_trashDirectoriesScanned) {
++    const auto matchesVolume = [this, trashId] {
++        return trashId == 0 || (m_topDirectories.contains(trashId) && idForMountPoint(m_topDirectories.value(trashId)) == trashId);
++    };
++    // An existing worker can outlive a detach and reattach at a new location.
++    if (!m_trashDirectoriesScanned || !matchesVolume()) {
+         scanTrashDirectories();
+-    }
+-    Q_ASSERT(m_trashDirectories.contains(trashId));
+-    return m_trashDirectories[trashId];
++        if (!matchesVolume()) {
++            return {};
++        }
++    }
++    return m_trashDirectories.value(trashId);
+ }
+@@ -1290,3 +1289,5 @@
+ #ifdef Q_OS_OSX
+-    createTrashInfrastructure(trashId);
++    if (!createTrashInfrastructure(trashId)) {
++        return false;
++    }
+ #endif
+@@ -1335,3 +1336,3 @@
+         auto fileSizeFreed = info.size();
+-        if (info.isDir()) {
++        if (isTrashDirectoryPayload(info)) {
+             const auto cached = dirCache.constFind(QFile::encodeName(info.fileName()).toPercentEncoding());

@@ -1,0 +1,77 @@
+--- a/thumbnail.cpp
++++ b/thumbnail.cpp
+@@ -14,6 +14,7 @@
+ #include <machine/param.h>
+ #endif
+ #include <sys/types.h>
++#include <sys/stat.h>
+ #if defined(Q_OS_WINDOWS)
+ #include <windows.h>
+ #else
+@@ -55,6 +56,13 @@
+
+ #include "imagefilter.h"
+
++static bool isDatalessPath(const QString &path)
++{
++    struct stat info{};
++    const QByteArray encodedPath = QFile::encodeName(path);
++    return ::stat(encodedPath.constData(), &info) == 0 && (info.st_flags & SF_DATALESS);
++}
++
+ // Recognized metadata entries:
+ // mimeType     - the mime type of the file, used for the overlay icon if any
+ // width        - maximum width for the thumbnail
+@@ -264,6 +272,10 @@
+     QFileInfo info(url.path());
+     Q_ASSERT_X(info.isAbsolute(), "ThumbnailProtocol::get", qPrintable("path is not absolute: " + info.filePath()));
+
++    if (isDatalessPath(info.filePath())) {
++        return KIO::WorkerResult::fail(KIO::ERR_CANNOT_READ, url.path());
++    }
++
+     if (!info.exists()) {
+         // The file does not exist
+         return KIO::WorkerResult::fail(KIO::ERR_DOES_NOT_EXIST, url.path());
+@@ -529,6 +541,10 @@
+
+ QImage ThumbnailProtocol::thumbForDirectory(const QString &directory)
+ {
++    if (isDatalessPath(directory)) {
++        return {};
++    }
++
+     QImage img;
+     KFileItem item(QUrl::fromLocalFile(directory));
+
+@@ -638,6 +654,10 @@
+                 continue;
+             }
+
++            if (isDatalessPath(dir.filePath())) {
++                continue;
++            }
++
+             const auto fileSize = KIO::filesize_t(dir.fileInfo().size());
+             if ((fileSize == 0) || (fileSize > m_maxFileSize)) {
+                 // don't create thumbnails for files that exceed
+@@ -715,6 +735,9 @@
+             }
+             --max;
+             dir.next();
++            if (isDatalessPath(dir.filePath())) {
++                continue;
++            }
+             if (m_propagationDirectories.contains(dir.fileName())) {
+                 return thumbForDirectory(dir.filePath());
+             }
+@@ -796,5 +819,9 @@
+
+ bool ThumbnailProtocol::createSubThumbnail(QImage &thumbnail, const QString &filePath, int segmentWidth, int segmentHeight)
+ {
++    if (isDatalessPath(filePath)) {
++        return false;
++    }
++
+     const QMimeDatabase db;
+     const KPluginMetaData subPlugin = pluginForMimeType(db.mimeTypeForFile(filePath).name());

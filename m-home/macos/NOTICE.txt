@@ -1,0 +1,27 @@
+Shirofin is an independent modified build of KDE Dolphin.
+Upstream authors and contributors retain their copyrights.
+https://invent.kde.org/system/dolphin
+Dolphin is licensed under GPL-2.0-or-later. See COPYING and the individual
+SPDX notices in the source. Documentation has separate terms (COPYING.DOC).
+
+Changes relative to KDE Dolphin v26.12.0 through 2026-12-24 include macOS file operations, search, thumbnails,
+appearance and local packaging. The video plugin keeps the ffmpegthumbs
+identifier for existing preferences and uses Apple's AVFoundation.
+The source snapshot includes FORK-CHANGES.txt for paths and dates and
+SOURCE_REVISION for the revision.
+The Mac icon frames derive from src/windows/icons/org.kde.dolphin.svg,
+a modified version of src/icons/org.kde.dolphin.svg. Original artwork credits
+include Alessandro Longo (2016) and Darshan Phaldesai (2025). See the SVG
+headers and REUSE.toml for the license options and applicable notices.
+This fork is not an official KDE release or endorsed by KDE.
+A local build records this revision and its status in Resources/source-version.txt.
+Local builds also modify KDE KIO and KIO Extras using the patches in
+m-home/macos and m-home/search against the following upstream revisions.
+https://invent.kde.org/frameworks/kio/-/tree/4a93c0a703bd132da1628b73c22f4a5a08ae988f
+https://github.com/KDE/kio-extras/tree/1018f69dcdf491cd16c8897c44a57da6bdecd524
+
+This local build uses Qt, KDE Frameworks and other third-party
+components. Their individual licenses apply. In the built app, see Resources/LICENSES/
+for runtime-inventory.json and available Craft notices. This inventory
+is incomplete for non-code assets and is not a corresponding source offer.
+Public distribution review is pending.

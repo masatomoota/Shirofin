@@ -1,0 +1,41 @@
+--- a/socketconnectionbackend.cpp
++++ b/socketconnectionbackend.cpp
+@@ -21,2 +21,7 @@
+ #include <cerrno>
++#ifdef Q_OS_MACOS
++#include <sys/stat.h>
++#include <sys/un.h>
++#include <unistd.h>
++#endif
+
+@@ -117,3 +122,29 @@
+     appName.replace(QLatin1Char('/'), QLatin1Char('_')); // #357499
+-    QTemporaryFile socketfile(prefix + QLatin1Char('/') + appName + QStringLiteral("XXXXXX.%1.kioworker.socket").arg(s_socketCounter.fetchAndAddAcquire(1)));
++    QString socketTemplate = prefix + QLatin1Char('/') + appName
++        + QStringLiteral("XXXXXX.%1.kioworker.socket").arg(s_socketCounter.fetchAndAddAcquire(1));
++#ifdef Q_OS_MACOS
++    // RuntimeLocation is under HOME. Count the native bytes, including macOS filename decomposition.
++    constexpr qsizetype pathLimit = sizeof(sockaddr_un::sun_path);
++    if (QFile::encodeName(socketTemplate).size() >= pathLimit) {
++        // Use the OS-managed per-user directory, independent of TMPDIR. Never fall back to shared /tmp.
++        char buffer[pathLimit];
++        const size_t size = ::confstr(_CS_DARWIN_USER_TEMP_DIR, buffer, sizeof(buffer));
++        if (size <= 1 || size > sizeof(buffer) || buffer[0] != '/') {
++            return {false, i18n("Unable to create KIO worker: %1", QString::fromUtf8(strerror(ENAMETOOLONG)))};
++        }
++        QByteArray directory(buffer);
++        if (directory.endsWith('/')) {
++            directory.chop(1);
++        }
++        struct stat info {};
++        if (::lstat(directory.constData(), &info) != 0 || !S_ISDIR(info.st_mode) || info.st_uid != ::geteuid() || (info.st_mode & 0777) != 0700) {
++            return {false, i18n("Unable to create KIO worker: %1", QString::fromUtf8(strerror(EACCES)))};
++        }
++        socketTemplate = QFile::decodeName(directory) + QStringLiteral("/kio-XXXXXXXXXXXX.socket");
++        if (QFile::encodeName(socketTemplate).size() >= pathLimit) {
++            return {false, i18n("Unable to create KIO worker: %1", QString::fromUtf8(strerror(ENAMETOOLONG)))};
++        }
++    }
++#endif
++    QTemporaryFile socketfile(socketTemplate);
+     if (!socketfile.open()) {

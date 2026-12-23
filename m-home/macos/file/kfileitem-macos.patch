@@ -1,0 +1,41 @@
+--- a/kfileitem.cpp
++++ b/kfileitem.cpp
+@@ -140,2 +140,7 @@
+     bool isSlow() const;
++    bool isOnlineOnly() const
++    {
++        ensureInitialized();
++        return m_entry.stringValue(KIO::UDSEntry::UDS_EXTRA_END) == QLatin1String("m-home/online-only");
++    }
+
+@@ -303,2 +308,5 @@
+             const mode_t type = mode & QT_STAT_MASK;
++            if (buff.st_flags & SF_DATALESS) {
++                m_entry.replace(KIO::UDSEntry::UDS_EXTRA_END, QStringLiteral("m-home/online-only"));
++            }
+
+@@ -551,2 +559,3 @@
+             && m_bLink == item.m_bLink
++            && m_entry.stringValue(KIO::UDSEntry::UDS_EXTRA_END) == item.m_entry.stringValue(KIO::UDSEntry::UDS_EXTRA_END)
+             && m_hidden == item.m_hidden
+@@ -653,3 +662,3 @@
+     QMimeDatabase db;
+-    if (m_bSkipMimeTypeFromContent || isSlow()) {
++    if (m_bSkipMimeTypeFromContent || isOnlineOnly() || isSlow()) {
+         const QString scheme = url.scheme();
+@@ -1137,2 +1146,5 @@
+
++    if (d->isOnlineOnly()) {
++        return currentMimeType().comment();
++    }
+     const QString displayType = d->m_entry.stringValue(KIO::UDSEntry::UDS_DISPLAY_TYPE);
+@@ -1261,3 +1273,3 @@
+
+-    if (isLocalUrl && !delaySlowOperations) {
++    if (isLocalUrl && !delaySlowOperations && !d->isOnlineOnly()) {
+         const QString &localFile = url.toLocalFile();
+@@ -1345,3 +1357,3 @@
+
+-    if (checkDesktopFile(*this, false)) {
++    if (!d->isOnlineOnly() && checkDesktopFile(*this, false)) {
+         KDesktopFile cfg(localPath());

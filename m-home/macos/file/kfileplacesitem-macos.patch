@@ -1,0 +1,56 @@
+--- a/kfileplacesitem.cpp
++++ b/kfileplacesitem.cpp
+@@ -34,5 +34,5 @@
+ }
+
+-KFilePlacesItem::KFilePlacesItem(KBookmarkManager *manager, const QString &address, const QString &udi, KFilePlacesModel *parent)
++KFilePlacesItem::KFilePlacesItem(KBookmarkManager *manager, const QString &address, const QString &udi, KFilePlacesModel *parent, const Solid::Device *homeDevice)
+     : QObject(static_cast<QObject *>(parent))
+     , m_manager(manager)
+@@ -47,5 +47,5 @@
+     , m_isReadOnly(false)
+ {
+-    updateDeviceInfo(udi);
++    updateDeviceInfo(udi, homeDevice);
+
+     setBookmark(m_manager->findByAddress(address));
+@@ -510,5 +510,5 @@
+ }
+
+-bool KFilePlacesItem::updateDeviceInfo(const QString &udi)
++bool KFilePlacesItem::updateDeviceInfo(const QString &udi, const Solid::Device *homeDevice)
+ {
+     if (m_device.udi() == udi) {
+@@ -571,5 +571,5 @@
+
+             connect(m_access.data(), &Solid::StorageAccess::accessibilityChanged, this, &KFilePlacesItem::onAccessibilityChanged);
+-            onAccessibilityChanged(m_access->isAccessible());
++            updateAccessibility(m_access->isAccessible(), homeDevice);
+         }
+
+@@ -601,4 +601,9 @@
+ void KFilePlacesItem::onAccessibilityChanged(bool isAccessible)
+ {
++    updateAccessibility(isAccessible, nullptr);
++}
++
++void KFilePlacesItem::updateAccessibility(bool isAccessible, const Solid::Device *homeDevice)
++{
+     m_isAccessible = isAccessible;
+     m_isCdrom = m_device.is<Solid::OpticalDrive>() || m_opticalDrive || (m_volume && m_volume->fsType() == QLatin1String("iso9660"));
+@@ -612,10 +617,11 @@
+     m_isTeardownAllowed = isAccessible;
+     if (m_isTeardownAllowed) {
+-        if (m_access->filePath() == QDir::rootPath()) {
++        const QString mountPath = m_access->filePath();
++        if (mountPath == QDir::rootPath()) {
+             m_isTeardownAllowed = false;
+         } else {
+-            const auto homeDevice = Solid::Device::storageAccessFromPath(QDir::homePath());
+-            const auto *homeAccess = homeDevice.as<Solid::StorageAccess>();
+-            if (homeAccess && m_access->filePath() == homeAccess->filePath()) {
++            const auto home = homeDevice && homeDevice->isValid() ? *homeDevice : Solid::Device::storageAccessFromPath(QDir::homePath());
++            const auto *homeAccess = home.as<Solid::StorageAccess>();
++            if (homeAccess && mountPath == homeAccess->filePath()) {
+                 m_isTeardownAllowed = false;
+             }

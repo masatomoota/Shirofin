@@ -1,0 +1,31 @@
+--- a/worker.cpp
++++ b/worker.cpp
+@@ -9,4 +9,5 @@
+
+ #include "worker_p.h"
++#include "macsmbworker.h"
+
+ #include <qplatformdefs.h>
+@@ -419,5 +420,4 @@
+ Worker *Worker::createWorker(const QString &protocol, const QUrl &url, int &error, QString &error_text)
+ {
+-    Q_UNUSED(url)
+     // qDebug() << "createWorker" << protocol << "for" << url;
+     // Firstly take into account all special workers
+@@ -467,13 +467,7 @@
+     auto *worker = new Worker(protocol);
+
+-    // Threads are enabled by default, set KIO_ENABLE_WORKER_THREADS=0 to disable them
+-    const auto useThreads = []() {
+-        return qgetenv("KIO_ENABLE_WORKER_THREADS") != "0";
+-    };
+-    static bool bUseThreads = useThreads();
+-
+-    // Threads have performance benefits, but degrade robustness
+-    // (a worker crashing kills the app). So let's only enable the feature for kio_file, for now.
+-    if (protocol == QLatin1String("admin") || (bUseThreads && protocol == QLatin1String("file"))) {
++    // Shutdown joins in-process workers after the event loop exits. An SMB
++    // operation may still be in an uninterruptible syscall at that point.
++    if (protocol == QLatin1String("admin") || (protocol == QLatin1String("file") && Dolphin::useFileWorkerThread(url))) {
+         {
+             static QMutex s_pluginLoadMutex;

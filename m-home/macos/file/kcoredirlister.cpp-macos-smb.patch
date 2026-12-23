@@ -1,0 +1,187 @@
+--- a/kcoredirlister.cpp
++++ b/kcoredirlister.cpp
+@@ -29,4 +29,8 @@
+ #include <QThreadStorage>
+
++#include "macos/mountedsmb.h"
++
++#include <utility>
++
+ #include <QLoggingCategory>
+ Q_DECLARE_LOGGING_CATEGORY(KIO_CORE_DIRLISTER)
+@@ -112,4 +116,87 @@
+ }
+
++QString KCoreDirListerCache::DirItem::watchPath(const QUrl &url, bool &mountedSmb)
++{
++    mountedSmb = false;
++    if (!url.isLocalFile()) {
++        return {};
++    }
++    const QString local = url.toLocalFile();
++    mountedSmb = Dolphin::isMountedSmbPath(local);
++    if (mountedSmb) {
++        return local;
++    }
++
++    const QString resolved = QFileInfo(local).canonicalFilePath();
++    mountedSmb = !resolved.isEmpty() && resolved != local && Dolphin::isMountedSmbPath(resolved);
++    return resolved;
++}
++
++void KCoreDirListerCache::DirItem::setWatchPath(const QString &path, bool mountedSmb)
++{
++    if ((!m_mountedSmb && !mountedSmb) || (path == m_canonicalPath && mountedSmb == m_mountedSmb)) {
++        return;
++    }
++    if (autoUpdates) {
++        stopWatching();
++    }
++    m_canonicalPath = path;
++    m_mountedSmb = mountedSmb;
++    if (autoUpdates) {
++        startWatching();
++    }
++}
++
++void KCoreDirListerCache::DirItem::startWatching()
++{
++    if (m_mountedSmb) {
++        if (!m_cache.m_smbWatcher) {
++            auto *cache = &m_cache;
++            m_cache.m_smbWatcher = new MacSmbDirectoryWatcher(cache, [cache](const QUrl &url) {
++                return cache->jobForUrl(url) != nullptr;
++            });
++            connect(m_cache.m_smbWatcher, &MacSmbDirectoryWatcher::directoryChanged, cache,
++                    [cache](const QUrl &url, quint64 generation, MacSmbDirectoryWatcher::Event event) {
++                        const auto *item = cache->dirItemForUrl(url);
++                        if (!item || !item->hasSmbWatch(generation)) {
++                            return;
++                        }
++                        if (event == MacSmbDirectoryWatcher::Event::Baseline
++                            && (!cache->itemsInUse.contains(url) || !item->complete || cache->jobForUrl(url))) {
++                            // The listing will cover changes before this baseline.
++                            return;
++                        }
++
++                        if (event == MacSmbDirectoryWatcher::Event::Removed) {
++                            if (item->complete && cache->itemsInUse.contains(url) && !cache->jobForUrl(url)
++                                && Dolphin::isMountedSmbPath(url.toLocalFile())) {
++                                // deleteDir already notifies the holders of the
++                                // removed root. Do not deliver that signal twice.
++                                cache->deleteDir(url);
++                                cache->handleDirDirty(cache->cleanUpTrailingSlash(url.adjusted(QUrl::RemoveFilename)));
++                            }
++                            return;
++                        }
++                        cache->handleDirDirty(url);
++                        if (event == MacSmbDirectoryWatcher::Event::Replaced) {
++                            cache->handleDirDirty(cache->cleanUpTrailingSlash(url.adjusted(QUrl::RemoveFilename)));
++                        }
++                    });
++        }
++        m_smbWatch = m_cache.m_smbWatcher->add(url, m_canonicalPath, !watchedWhileInCache);
++    } else if (url.isLocalFile()) {
++        KDirWatch::self()->addDir(m_canonicalPath);
++    }
++}
++
++void KCoreDirListerCache::DirItem::stopWatching()
++{
++    if (m_smbWatch) {
++        m_cache.m_smbWatcher->remove(std::exchange(m_smbWatch, {}));
++    } else if (url.isLocalFile() && KDirWatch::exists()) {
++        KDirWatch::self()->removeDir(m_canonicalPath);
++    }
++}
++
+ // setting _reload to true will emit the old files and
+ // call updateDirectory
+@@ -122,9 +209,9 @@
+     _url = cleanUpTrailingSlash(_url);
+
+-    QString resolved;
++    bool mountedSmb;
++    const QString resolved = DirItem::watchPath(_url, mountedSmb);
+     if (_url.isLocalFile()) {
+-        // Resolve symlinks (#213799)
++        // Track aliases for paths that can be resolved here (#213799).
+         const QString local = _url.toLocalFile();
+-        resolved = QFileInfo(local).canonicalFilePath();
+         if (local != resolved) {
+             canonicalUrls[QUrl::fromLocalFile(resolved)].append(_url);
+@@ -194,4 +281,5 @@
+                 itemU = itemFromCache;
+             }
++            itemU->setWatchPath(resolved, mountedSmb);
+             if (lister->d->autoUpdate) {
+                 itemU->incAutoUpdate();
+@@ -200,4 +288,7 @@
+                 // item is promoted from cache, update item autoupdate refcount accordingly
+                 itemFromCache->watchedWhileInCache = false;
++                if (lister->d->autoUpdate) {
++                    itemFromCache->setSmbPolling(true);
++                }
+                 itemFromCache->decAutoUpdate();
+             }
+@@ -207,5 +298,5 @@
+             // List items from the cache in a delayed manner, just like things would happen
+             // if we were not using the cache.
+-            new KCoreDirListerPrivate::CachedItemsJob(lister, _url, _reload);
++            new KCoreDirListerPrivate::CachedItemsJob(lister, _url, _reload || (itemFromCache && mountedSmb));
+
+         } else {
+@@ -218,5 +309,5 @@
+             }
+
+-            itemU = new DirItem(_url, resolved);
++            itemU = new DirItem(*this, _url, resolved, mountedSmb);
+             itemsInUse.insert(_url, itemU);
+             if (lister->d->autoUpdate) {
+@@ -225,4 +316,7 @@
+
+             KIO::ListJob *job = KIO::listDir(_url, KIO::HideProgressInfo);
++            if (mountedSmb) {
++                job->addMetaData(QStringLiteral("m-home/smb-hidden"), QStringLiteral("1"));
++            }
+             job->setDetails(listingDetails(lister->requestMimeTypeWhileListing()));
+             setJobUrl(job, _url);
+@@ -252,4 +346,5 @@
+
+         // a new lister is listing this _url, incr watch refcount
++        itemU->setWatchPath(resolved, mountedSmb);
+         if (lister->d->autoUpdate) {
+             itemU->incAutoUpdate();
+@@ -548,6 +643,7 @@
+         insertIntoCache = item->complete;
+         if (insertIntoCache) {
++            item->watchedWhileInCache = true;
++            item->setSmbPolling(false);
+             item->incAutoUpdate(); // keep watch, incr refcount to account for cache
+-            item->watchedWhileInCache = true;
+         } else {
+             delete item;
+@@ -640,4 +736,7 @@
+
+     job = KIO::listDir(dir, KIO::HideProgressInfo);
++    if (const auto *item = itemsInUse.value(dir); item && item->isMountedSmb()) {
++        job->addMetaData(QStringLiteral("m-home/smb-hidden"), QStringLiteral("1"));
++    }
+     // An update job does not follow a redirection, so its listing still updates dir.
+     setJobUrl(job, dir);
+@@ -1246,5 +1345,6 @@
+
+     CacheHiddenFile *cachedHidden = nullptr;
+-    bool dotHiddenChecked = false;
++    // For SMB the file worker has already applied .hidden to the UDS entries.
++    bool dotHiddenChecked = job->outgoingMetaData().contains(QStringLiteral("m-home/smb-hidden"));
+     KFileItemList newItems;
+     QSet<QString> newItemKeys;
+@@ -1832,5 +1932,6 @@
+
+     CacheHiddenFile *cachedHidden = nullptr;
+-    bool dotHiddenChecked = false;
++    // For SMB the file worker has already applied .hidden to the UDS entries.
++    bool dotHiddenChecked = job->outgoingMetaData().contains(QStringLiteral("m-home/smb-hidden"));
+     const KIO::UDSEntryList &buf = runningListJobs.value(job);
+     KFileItemList newItems;

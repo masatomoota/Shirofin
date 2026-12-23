@@ -1,0 +1,118 @@
+--- a/kcoredirlister_p.h
++++ b/kcoredirlister_p.h
+@@ -10,4 +10,5 @@
+
+ #include "kfileitem.h"
++#include "macsmbdirectorywatcher.h"
+
+ #ifdef WITH_QTDBUS
+@@ -402,9 +403,11 @@
+     {
+     public:
+-        DirItem(const QUrl &dir, const QString &canonicalPath)
++        DirItem(KCoreDirListerCache &cache, const QUrl &dir, const QString &canonicalPath, bool mountedSmb)
+             : url(dir)
+             , m_canonicalPath(canonicalPath)
+             , lastWanted(std::chrono::steady_clock::now())
+             , mayHoldForeignUrlItems(!dir.isLocalFile())
++            , m_cache(cache)
++            , m_mountedSmb(mountedSmb)
+         {
+             autoUpdates = 0;
+@@ -416,7 +419,5 @@
+         {
+             if (autoUpdates) {
+-                if (KDirWatch::exists() && url.isLocalFile()) {
+-                    KDirWatch::self()->removeDir(m_canonicalPath);
+-                }
++                stopWatching();
+                 // Since sendSignal goes through D-Bus, QCoreApplication has to be available
+                 // which might not be the case anymore from a global static dtor like the
+@@ -448,17 +449,15 @@
+         {
+             if (autoUpdates) {
+-                if (url.isLocalFile()) {
+-                    KDirWatch::self()->removeDir(m_canonicalPath);
+-                }
++                stopWatching();
+                 sendSignal(false, url);
+-
+-                if (newUrl.isLocalFile()) {
+-                    m_canonicalPath = QFileInfo(newUrl.toLocalFile()).canonicalFilePath();
+-                    KDirWatch::self()->addDir(m_canonicalPath);
+-                }
+-                sendSignal(true, newUrl);
+             }
+
+             url = newUrl;
++            m_canonicalPath = watchPath(url, m_mountedSmb);
++
++            if (autoUpdates) {
++                startWatching();
++                sendSignal(true, url);
++            }
+
+             if (!rootItem.isNull()) {
+@@ -470,7 +469,5 @@
+         {
+             if (autoUpdates++ == 0) {
+-                if (url.isLocalFile()) {
+-                    KDirWatch::self()->addDir(m_canonicalPath);
+-                }
++                startWatching();
+                 sendSignal(true, url);
+             }
+@@ -480,7 +477,5 @@
+         {
+             if (--autoUpdates == 0) {
+-                if (url.isLocalFile()) {
+-                    KDirWatch::self()->removeDir(m_canonicalPath);
+-                }
++                stopWatching();
+                 sendSignal(false, url);
+             }
+@@ -489,4 +484,21 @@
+                 autoUpdates = 0;
+             }
++        }
++
++        static QString watchPath(const QUrl &url, bool &mountedSmb);
++        void setWatchPath(const QString &path, bool mountedSmb);
++        bool isMountedSmb() const
++        {
++            return m_mountedSmb;
++        }
++        void setSmbPolling(bool enabled)
++        {
++            if (m_smbWatch) {
++                m_cache.m_smbWatcher->setPolling(m_smbWatch, enabled);
++            }
++        }
++        bool hasSmbWatch(quint64 generation) const
++        {
++            return m_smbWatch && m_smbWatch->generation == generation;
+         }
+
+@@ -540,5 +552,5 @@
+         QUrl url;
+
+-        // the local path, with symlinks resolved, so that KDirWatch works
++        // The local path for KDirWatch. The SMB watcher resolves symlinks in its own thread.
+         QString m_canonicalPath;
+
+@@ -556,5 +568,15 @@
+         // A local directory lists its own files and nothing else, so it needs no such check.
+         const bool mayHoldForeignUrlItems;
++
++    private:
++        void startWatching();
++        void stopWatching();
++
++        KCoreDirListerCache &m_cache;
++        bool m_mountedSmb;
++        MacSmbDirectoryWatcher::Handle m_smbWatch;
+     };
++
++    MacSmbDirectoryWatcher *m_smbWatcher = nullptr;
+
+     QMap<KIO::ListJob *, KIO::UDSEntryList> runningListJobs;

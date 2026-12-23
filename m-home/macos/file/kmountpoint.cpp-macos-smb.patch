@@ -1,0 +1,59 @@
+--- a/kmountpoint.cpp
++++ b/kmountpoint.cpp
+@@ -9,4 +9,5 @@
+ #include "kmountpoint.h"
+ #include "kmountpoint_p.h"
++#include "macos/mountedsmb.h"
+
+ #include <stdlib.h>
+@@ -397,8 +398,8 @@
+     struct statvfs *mounted;
+ #else
+-    struct statfs *mounted;
+-#endif
+-
+-    int num_fs = getmntinfo(&mounted, MNT_NOWAIT);
++    struct statfs *mounted = nullptr;
++#endif
++
++    const int num_fs = getmntinfo_r_np(&mounted, MNT_NOWAIT);
+
+     result.reserve(num_fs);
+@@ -412,5 +413,9 @@
+         mp->d->m_isPseudoFs = ::isPseudoFs(mp->d->m_mountType);
+
+-        if (QT_STATBUF buff; QT_LSTAT(mounted[i].f_mntonname, &buff) == 0) {
++        // Looking up a local file must not wait for every mounted share.
++        // Darwin smbfs returns f_fsid.val[0] as va_fsid (st_dev).
++        if (mp->d->m_mountType == "smbfs"_L1) {
++            mp->d->m_deviceId = mounted[i].f_fsid.val[0];
++        } else if (QT_STATBUF buff; QT_LSTAT(mounted[i].f_mntonname, &buff) == 0) {
+             mp->d->m_deviceId = buff.st_dev;
+         }
+@@ -426,8 +431,11 @@
+         }
+
+-        mp->d->setAdditionalDetails(infoNeeded);
++        if (mp->d->m_mountType != "smbfs"_L1) {
++            mp->d->setAdditionalDetails(infoNeeded);
++        }
+         // TODO: Strip trailing '/' ?
+         result.append(mp);
+     }
++    std::free(mounted);
+
+ #elif defined(Q_OS_WIN)
+@@ -641,4 +649,13 @@
+ KMountPoint::Ptr KMountPoint::List::findByPath(const QString &path) const
+ {
++    // A direct SMB path can be classified without canonicalizing or
++    // statting it. Keep the original lookup for local and nested mounts.
++    const auto index = Dolphin::matchingMountIndex(path, size(), [this](qsizetype i) {
++        return at(i)->mountPoint();
++    });
++    if (index >= 0 && at(index)->mountType() == "smbfs"_L1) {
++        return at(index);
++    }
++
+     KMountPoint::Ptr result;
+ #if HAVE_STATX_MNT_ID_UNIQUE

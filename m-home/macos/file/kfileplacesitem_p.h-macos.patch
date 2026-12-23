@@ -1,0 +1,17 @@
+--- a/kfileplacesitem_p.h
++++ b/kfileplacesitem_p.h
+@@ -35,5 +35,5 @@
+     Q_OBJECT
+ public:
+-    KFilePlacesItem(KBookmarkManager *manager, const QString &address, const QString &udi, KFilePlacesModel *parent);
++    KFilePlacesItem(KBookmarkManager *manager, const QString &address, const QString &udi, KFilePlacesModel *parent, const Solid::Device *homeDevice = nullptr);
+     ~KFilePlacesItem() override;
+
+@@ -81,5 +81,6 @@
+
+     static QString generateNewId();
+-    bool updateDeviceInfo(const QString &udi);
++    bool updateDeviceInfo(const QString &udi, const Solid::Device *homeDevice);
++    void updateAccessibility(bool isAccessible, const Solid::Device *homeDevice);
+
+     KBookmarkManager *m_manager;

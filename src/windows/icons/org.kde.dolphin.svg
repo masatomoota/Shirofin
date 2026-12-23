@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: 2016 Alessandro Longo <alessandro.longo@kdemail.net>
+  SPDX-FileCopyrightText: 2025 Darshan Phaldesai <dev.darshanphaldesai@gmail.com>
+  SPDX-License-Identifier: LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
+
+  Windows variant of ../../icons/org.kde.dolphin.svg.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Dolphin</title>
+  <defs>
+    <linearGradient id="tab" x1="0" y1="0" x2="0.9" y2="0.7">
+      <stop stop-color="#3ba4f6"/>
+      <stop offset="1" stop-color="#1762be"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0.15" y1="0" x2="0.83" y2="1">
+      <stop stop-color="#1379db"/>
+      <stop offset="0.55" stop-color="#085bcb"/>
+      <stop offset="1" stop-color="#003a93"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#tab)" d="M4 30V8Q4 5 7 5H25Q27 5 28.5 6.5L32 10H57Q60 10 60 13V30Z"/>
+  <rect x="7" y="15" width="50" height="15" rx="1.5" fill="#d9f0ff"/>
+  <path fill="#073583" d="M2 27H21L26 22H62V55Q62 60 57 60H7Q2 60 2 55Z"/>
+  <path fill="url(#cover)" d="M2 26H21L26 21H60Q62 21 62 23V53Q62 57 58 57H6Q2 57 2 53Z"/>
+  <path fill="#70c7ff" d="M2 26H21L26 21H60Q61 21 61.6 22H26.5L21.5 27H2Z"/>
+  <path fill="#fff" d="M7 57C13 50 14 39 24 32C31 27 40 26 45.5 33L54 28.5C58 26.5 60 31 57 35C53 40.5 42 46 42 57Z"/>
+  <path fill="#07397c" d="M38 44.5Q46 41 56.8 30.7C52 38.8 45 44.5 39 47C36.5 48 35.5 45.5 38 44.5Z"/>
+  <!-- Keep the eye outside the lower-left Windows shortcut overlay. -->
+  <circle fill="#032350" cx="34" cy="38" r="3"/>
+</svg>

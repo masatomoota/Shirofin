@@ -1,0 +1,46 @@
+--- a/kfileplacesmodel.cpp
++++ b/kfileplacesmodel.cpp
+@@ -815,15 +815,12 @@
+     while (it_i != end_i || it_c != end_c) {
+         if (it_i == end_i && it_c != end_c) {
+-            int row = items.count();
+-
+-            q->beginInsertRows(QModelIndex(), row, row);
+-            it_i = items.insert(it_i, *it_c);
+-            ++it_i;
+-            it_c = currentItems.erase(it_c);
+-
+-            end_i = items.end();
+-            end_c = currentItems.end();
++            // Notify views once for the contiguous suffix. Each insert notification
++            // can synchronously resolve every visible mount through Disk Arbitration.
++            const int row = items.count();
++            q->beginInsertRows(QModelIndex(), row, row + int(end_c - it_c) - 1);
++            items.append(it_c, end_c);
++            currentItems.erase(it_c, end_c);
+             q->endInsertRows();
+-
++            break;
+         } else if (it_i != end_i && it_c == end_c) {
+             int row = items.indexOf(*it_i);
+@@ -890,4 +887,6 @@
+     KBookmark bookmark = root.first();
+     QList<Solid::Device> devices{availableDevices};
++    // Resolve the home volume once for this synchronous pass, never across mounts.
++    const auto homeDevice = devices.isEmpty() ? Solid::Device() : Solid::Device::storageAccessFromPath(QDir::homePath());
+     QList<QString> tagsList = tags;
+
+@@ -908,5 +907,5 @@
+             });
+             if (it != devices.end()) {
+-                item = new KFilePlacesItem(bookmarkManager, bookmark.address(), it->udi(), q);
++                item = new KFilePlacesItem(bookmarkManager, bookmark.address(), it->udi(), q, &homeDevice);
+                 if (!item->hasSupportedScheme(supportedSchemes)) {
+                     delete item;
+@@ -947,5 +946,5 @@
+         bookmark = KFilePlacesItem::createDeviceBookmark(bookmarkManager, device);
+         if (!bookmark.isNull()) {
+-            KFilePlacesItem *item = new KFilePlacesItem(bookmarkManager, bookmark.address(), device.udi(), q);
++            KFilePlacesItem *item = new KFilePlacesItem(bookmarkManager, bookmark.address(), device.udi(), q, &homeDevice);
+             QObject::connect(item, &KFilePlacesItem::itemChanged, q, [this](const QString &id, const QList<int> &roles) {
+                 itemChanged(id, roles);

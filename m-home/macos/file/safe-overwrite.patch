@@ -1,0 +1,230 @@
+--- a/file_unix_copy.cpp
++++ b/file_unix_copy.cpp
+@@ -31,2 +31,3 @@
+ #include <QUrl>
++#include <QUuid>
+ #include <qplatformdefs.h>
+@@ -36,2 +37,3 @@
+-
++
++#include <KIO/Job>
+ #include <KLocalizedString>
+@@ -50,2 +52,3 @@
+ #include <stdint.h>
++#include <sys/mount.h>
+ #include <sys/stat.h>
+@@ -100,3 +103,3 @@
+ // nor a parse of the mount table is needed. Elsewhere and on older kernels the mount is looked up by path.
+-static bool isOnCifs(const StatStruct &buf, const QString &fallbackPath)
++[[maybe_unused]] static bool isOnCifs(const StatStruct &buf, const QString &fallbackPath)
+ {
+@@ -270,2 +273,4 @@
+     ExistingDest existing = ExistingDest::Refuse;
++    dev_t originalDevice = 0;
++    ino_t originalInode = 0;
+     NewFilePermissions permissions = NewFilePermissions::FromSource;
+@@ -626,2 +631,6 @@
+             }
++            if (w == 0) {
++                errno = EIO;
++                return false;
++            }
+             written += w;
+@@ -751,2 +760,3 @@
+                       const CopyRequest &request,
++                      QByteArray &incompleteName,
+                       KIO::filesize_t &bytesCopied,
+@@ -786,4 +796,5 @@
+     const bool publishViaRename = (request.existing == ExistingDest::Replace);
+-    const QByteArray outName = publishViaRename ? (destName + ".part") : destName;
++    // Never claim or delete a sibling belonging to another transfer or to the user.
++    const QByteArray outName = publishViaRename ? ".dolphin-copy-" + QUuid::createUuid().toByteArray(QUuid::WithoutBraces) + ".part" : destName;
+-
++
+     // O_NOFOLLOW never writes through a symlink at the name, and O_EXCL is also the conflict check
+@@ -793,9 +804,11 @@
+                                                                                   : mode_t(st.st_mode & 07777);
+-    const int oflags = O_WRONLY | O_CREAT | O_NOFOLLOW | O_CLOEXEC | (request.existing == ExistingDest::Truncate ? O_TRUNC : O_EXCL);
+-    int destFd = ::openat(destDirFd, outName.constData(), oflags, createMode);
+-    if (destFd < 0 && errno == EEXIST && publishViaRename) {
+-        // A ".part" an earlier interrupted copy left behind: drop it and try once more.
+-        ::unlinkat(destDirFd, outName.constData(), 0);
+-        destFd = ::openat(destDirFd, outName.constData(), oflags, createMode);
++    // Buffered smbfs writes may be lost on reconnect even if a later fsync
++    // succeeds. Request synchronous writes on that mount, not on local disks.
++    struct statfs mountInfo;
++    if (::fstatfs(destDirFd, &mountInfo) != 0) {
++        return {CopyOutcome::Failed, CopyStage::OpenDest, errno, false};
+     }
++    const bool smb = std::strcmp(mountInfo.f_fstypename, "smbfs") == 0;
++    const int oflags = O_WRONLY | O_CREAT | O_NOFOLLOW | O_CLOEXEC | O_EXCL | (smb ? O_SYNC : 0);
++    int destFd = ::openat(destDirFd, outName.constData(), oflags, createMode);
+     if (destFd < 0) {
+@@ -804,19 +817,33 @@
+     }
+-    auto cleanupDestFd = qScopeGuard([destFd] {
+-        const int e = errno;
++    // If the name is replaced during a copy, the new file belongs to
++    // someone else. Check the created entry before cleanup and publication.
++    struct stat created;
++    if (::fstat(destFd, &created) != 0) {
++        const int err = errno;
+         ::close(destFd);
+-        errno = e;
+-    });
+-
+-    const KIO::filesize_t bytesBefore = bytesCopied; // where the running total goes back to
++        incompleteName = outName;
++        return {CopyOutcome::Failed, CopyStage::Transfer, err, false};
++    }
++    const auto checkOutput = [&](struct stat &current) {
++        if (::fstatat(destDirFd, outName.constData(), &current, AT_SYMLINK_NOFOLLOW) != 0) {
++            return errno;
++        }
++        return current.st_dev == created.st_dev && current.st_ino == created.st_ino && S_ISREG(current.st_mode) ? 0 : ESTALE;
++    };
+-
++
+-    // Until the copy is committed, any return from here on leaves no half-written file behind under
+-    // either name, and takes its bytes back off the total. Dismissed once the result is committed.
++    const KIO::filesize_t bytesBefore = bytesCopied;
+     auto cleanupOutput = qScopeGuard([&] {
+-        const int e = errno; // the failure is what the caller reads
+-        if (::unlinkat(destDirFd, outName.constData(), 0) != 0 && errno != ENOENT) {
+-            qCWarning(KIO_FILE) << "Could not delete partially copied file" << QFile::decodeName(outName);
++        const int e = errno;
++        if (destFd >= 0) {
++            ::close(destFd);
++        }
++        struct stat current;
++        const int status = checkOutput(current);
++        if (status != ENOENT && status != ESTALE) {
++            if (status != 0 || (::unlinkat(destDirFd, outName.constData(), 0) != 0 && errno != ENOENT)) {
++                incompleteName = outName;
++            }
+         }
+-        errno = e;
+         bytesCopied = bytesBefore;
++        errno = e;
+     });
+@@ -833,17 +860,6 @@
+ #endif
+-    bool destDeleteAttempted = false;
+     bool readFailed = false;
+-    while (!cloned && !copyFds(sourceFd, destFd, st.st_size, bytesCopied, isKilled, onProgress, &readFailed, request.writebackWindow)) {
++    if (!cloned && !copyFds(sourceFd, destFd, st.st_size, bytesCopied, isKilled, onProgress, &readFailed, request.writebackWindow)) {
+         const int err = errno;
+-        const bool diskFull = (err == ENOSPC || err == EDQUOT);
+-        if (diskFull && !readFailed && publishViaRename && !destDeleteAttempted) {
+-            // The file being replaced is still taking up the room the copy needs: free it and start
+-            // over, the descriptors have advanced.
+-            ::unlinkat(destDirFd, destName.constData(), 0);
+-            destDeleteAttempted = true;
+-            if (::lseek(sourceFd, 0, SEEK_SET) == 0 && ::lseek(destFd, 0, SEEK_SET) == 0 && ::ftruncate(destFd, 0) == 0) {
+-                bytesCopied = bytesBefore;
+-                continue;
+-            }
+-        }
++        // Leave the existing file intact even when there is not enough free space.
+         return {CopyOutcome::Failed, CopyStage::Transfer, err, readFailed};
+@@ -851,2 +867,6 @@
+-
++
++    // A short read at EOF can also signal an interrupted remote transfer.
++    if (bytesCopied - bytesBefore < KIO::filesize_t(st.st_size)) {
++        return {CopyOutcome::Failed, CopyStage::Transfer, EIO, true};
++    }
+     if (isKilled()) {
+@@ -859,13 +879,38 @@
+-
++
+-    // The window has written back all but its last two windows, so this waits for those only.
+-    const bool flush = request.flushWindowedFile && request.writebackWindow > 0 && KIO::filesize_t(st.st_size) > request.writebackWindow;
+-    if (flush && ::fsync(destFd) != 0) {
+-        return {CopyOutcome::Failed, CopyStage::Transfer, errno, false};
++    // macOS can acknowledge every write and report an SMB reconnect error
++    // only on fsync or close. Check both before replacing the old destination.
++    const int syncError = ::fsync(destFd) == 0 ? 0 : errno;
++    const int closeError = ::close(destFd) == 0 ? 0 : errno;
++    destFd = -1; // Never retry close, including when it reported a write error.
++    if (syncError || closeError) {
++        return {CopyOutcome::Failed, CopyStage::Transfer, syncError ? syncError : closeError, false};
++    }
++    struct stat saved;
++    const int status = checkOutput(saved);
++    if (status || KIO::filesize_t(saved.st_size) != bytesCopied - bytesBefore) {
++        return {CopyOutcome::Failed, CopyStage::Transfer, status ? status : EIO, false};
++    }
++    if (isKilled()) {
++        return {CopyOutcome::Failed, CopyStage::Transfer, ECANCELED, false};
+     }
+-
++
+-    if (publishViaRename && ::renameat(destDirFd, outName.constData(), destDirFd, destName.constData()) != 0) {
+-        return {CopyOutcome::Failed, CopyStage::Publish, errno, false};
++    if (publishViaRename) {
++        // The user authorized replacing the original entry. Refuse a different
++        // entry that appeared while we were writing the temporary file.
++        struct stat current;
++        if (::fstatat(destDirFd, destName.constData(), &current, AT_SYMLINK_NOFOLLOW) != 0) {
++            return {CopyOutcome::Failed, CopyStage::Transfer, errno, false};
++        }
++        if (current.st_dev != request.originalDevice || current.st_ino != request.originalInode) {
++            return {CopyOutcome::Failed, CopyStage::Transfer, ESTALE, false};
++        }
++        if (isKilled()) {
++            return {CopyOutcome::Failed, CopyStage::Transfer, ECANCELED, false};
++        }
++        if (::renameat(destDirFd, outName.constData(), destDirFd, destName.constData()) != 0) {
++            return {CopyOutcome::Failed, CopyStage::Publish, errno, false};
++        }
+     }
+     // The entry of the file in the folder, under its final name.
+-    if (flush && ::fsync(destDirFd) != 0) {
++    if (request.flushWindowedFile && request.writebackWindow > 0 && KIO::filesize_t(st.st_size) > request.writebackWindow && ::fsync(destDirFd) != 0) {
+         qCWarning(KIO_FILE) << "Could not flush the folder of" << QFile::decodeName(destName) << ":" << strerror(errno);
+@@ -1187,13 +1232,6 @@
+         }
+-        if (S_ISLNK(stat_mode(buffDest))) {
+-            // Overwriting a symlink: unlink it so we never write through it to its
+-            // target. The create below refuses (O_EXCL) a symlink racing back in.
+-            if (::unlinkat(dfd, destName.constData(), 0) != 0 && errno != ENOENT) {
+-                return WorkerResult::fail(KIO::ERR_CANNOT_DELETE_ORIGINAL, dest);
+-            }
+-        } else if (S_ISREG(stat_mode(buffDest))) {
+-            // Write to a sibling ".part" and atomically rename it over the target so
+-            // an interrupted copy never leaves the destination truncated. CIFS keeps
+-            // the historical in-place overwrite.
+-            existing = isOnCifs(buffDest, dest) ? ExistingDest::Truncate : ExistingDest::Replace;
++        if (S_ISREG(stat_mode(buffDest)) || S_ISLNK(stat_mode(buffDest))) {
++            // Replace the directory entry only after success, including a symlink
++            // itself. Never write through the link or truncate a mounted file.
++            existing = ExistingDest::Replace;
+         }
+@@ -1212,2 +1250,6 @@
+     request.existing = existing;
++    if (existing == ExistingDest::Replace) {
++        request.originalDevice = stat_dev(buffDest);
++        request.originalInode = stat_ino(buffDest);
++    }
+     request.permissions = defaultPermissions ? NewFilePermissions::SystemDefault : NewFilePermissions::Explicit;
+@@ -1237,2 +1279,3 @@
+     KIO::filesize_t bytesCopied = 0;
++    QByteArray incompleteName;
+     const CopyReport report = copyFileAt(AT_FDCWD,
+@@ -1243,2 +1286,3 @@
+                                          request,
++                                         incompleteName,
+                                          bytesCopied,
+@@ -1258,2 +1302,11 @@
+     case CopyOutcome::Failed:
++        // A disconnected server may have a partial file that cannot be
++        // checked or removed. Identify it instead of sweeping it up later.
++        if (!incompleteName.isEmpty()) {
++            const QString partial = QFile::decodeName(_destDir + incompleteName);
++            if (report.err != ECANCELED && report.err != ENOSPC && report.err != EDQUOT) {
++                return WorkerResult::fail(KIO::ERR_CANNOT_DELETE_PARTIAL, partial);
++            }
++            warning(KIO::buildErrorString(KIO::ERR_CANNOT_DELETE_PARTIAL, partial));
++        }
+         // A cancel can land on any step, and it is the answer whatever step that was. Only a

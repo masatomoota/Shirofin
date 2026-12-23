@@ -1,0 +1,382 @@
+version = 1
+
+# Translation files — managed by KDE's l10n infrastructure.
+# Individual translators are credited in the file headers where known.
+# REUSE.toml provides a blanket declaration so no per-file .license sidecars are needed.
+[[annotations]]
+path = "po/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "KDE Translators"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Application logo (artwork) — same license as other KDE app icons.
+[[annotations]]
+path = "logo.png"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2020 Ilya Bizyaev <bizyaev@zoho.com>", "2025 Jack Hill <jackhill3103@gmail.com>"]
+SPDX-License-Identifier = "LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL"
+
+# KConfigXT schema and compiler-hint files — generated XML/ini, no comment syntax.
+[[annotations]]
+path = ["**/*.kcfg", "**/*.kcfgc"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "KDE Contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Documentation screenshots — binary files, no comment syntax.
+[[annotations]]
+path = "doc/*.png"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "KDE Contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Application icons — binary files, no comment syntax.
+[[annotations]]
+path = ["src/icons/*.png"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "KDE Contributors"
+SPDX-License-Identifier = "LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL"
+
+# CMake template files — do not carry inline SPDX headers as they are used to
+# generate source files (.h.cmake → .h, .cpp.in → .cpp) and # comments break
+# the C preprocessor.
+[[annotations]]
+path = ["**/*.h.cmake", "**/*.cpp.in"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "KDE Contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Source resource, UI definition, metadata, and configuration files — formats
+# without usable inline comment syntax (.qrc, .rc, .ui, .xml, .desktop, .knsrc,
+# .upd, .in, .json).
+[[annotations]]
+path = ["src/**/*.qrc", "src/**/*.rc", "src/**/*.desktop", "src/**/*.xml", "src/**/*.knsrc", "src/**/*.upd", "src/**/*.in", "src/**/*.json"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "KDE Contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Synthetic HEIF fixtures for capture times, orientation and 10-bit conversion.
+[[annotations]]
+path = ["src/tests/data/exif-orientation.hif", "src/tests/data/container-rotation.heic", "src/tests/data/45mp-10bit.hif"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Dolphin m-home contributors"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Fork guides and original artwork.
+[[annotations]]
+path = ["README.md", "README.ja.md", "BUILD-MAC.en.md", "docs/images/shirofin.svg"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Shirofin contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Screenshots of Dolphin with new demo files and illustrations.
+[[annotations]]
+path = ["docs/images/shirofin-en.png", "docs/images/shirofin-ja.png"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["KDE Contributors", "2026 Shirofin contributors"]
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Test documentation — MIT licensed per original authors.
+[[annotations]]
+path = "appiumtests/Readme.md"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2024 Méven Car <meven.car@kdemail.net>", "2026 Areeb Faisal <areebfaisal49@gmail.com>"]
+SPDX-License-Identifier = "MIT"
+
+# Developer-infrastructure and build configuration files without usable comment syntax.
+# These contain no creative expression and are dedicated to the public domain.
+[[annotations]]
+path = [".gitignore", ".git-blame-ignore-revs", "*.json", ".flatpak-*", "*.cmake.in", "*.service.in"]
+SPDX-FileCopyrightText = "KDE Contributors"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Documentation — docbook format, no inline comment syntax.
+[[annotations]]
+path = "doc/*.docbook"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "KDE Contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Fork-specific source snapshot annotations.
+[[annotations]]
+path = ["src/windows/icons/*.png", "src/macos/icons/*.png"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2016 Alessandro Longo <alessandro.longo@kdemail.net>",
+    "2025 Darshan Phaldesai <dev.darshanphaldesai@gmail.com>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL"
+
+[[annotations]]
+path = [
+    "BUILD-MAC.md",
+    "SOURCE_REVISION",
+    "FORK-CHANGES.txt",
+    "m-home/macos/SOURCE-BUILD.md",
+    "m-home/macos/NOTICE.txt",
+    "m-home/thumbnails/avfoundationthumbnail.json",
+    "m-home/thumbnails/pdfthumbnail.json",
+    "script/build_and_run.sh",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Dolphin m-home contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Preserve each file’s existing SPDX license, including CC0 and LGPL variants.
+[[annotations]]
+path = [
+    "m-home/macos/file/CMakeLists.txt",
+    "m-home/macos/file/macsmbdirectorywatcher.h",
+    "m-home/macos/file/macsmbhidden.h",
+    "m-home/macos/file/macsmbworker.h",
+    "m-home/macos/file/trash_batch.h",
+    "m-home/macos/preview/CMakeLists.txt",
+    "m-home/macos/preview/pdfpage.cpp",
+    "m-home/macos/preview/pdfpage.h",
+    "m-home/macos/preview/pdfthumbnail.cpp",
+    "m-home/macos/preview/pdfthumbnail_smoke.cpp",
+    "m-home/macos/storage/CMakeLists.txt",
+    "m-home/macos/storage/copy-errors/CMakeLists.txt",
+    "m-home/macos/storage/copy-errors/copy_errors.h",
+    "m-home/macos/storage/storage_probe.cpp",
+    "m-home/macos/volume-trash/CMakeLists.txt",
+    "m-home/macos/volume-trash/trash_batch_test.cpp",
+    "m-home/macos/volume-trash/volume_trash.cpp",
+    "m-home/search/CMakeLists.txt",
+    "m-home/search/filenamesearch_listdir_smoke.cpp",
+    "m-home/thumbnails/avfoundationthumbnail.mm",
+    "m-home/thumbnails/mediafileavailability.h",
+    "m-home/thumbnails/thumbnail_preview_smoke.cpp",
+    "script/mac_distribution.py",
+    "script/mac_runtime_inventory.py",
+    "script/mac_source_deps.py",
+    "script/macos_target.sh",
+    "script/package_macos.py",
+    "script/package_macos.sh",
+    "script/sign_macos.py",
+    "script/test_macos_icon.swift",
+    "script/verify_macos.py",
+    "src/kubuntu/smb.h",
+    "src/kubuntu/smbpreview.h",
+    "src/macos/basicinformationpanel.cpp",
+    "src/macos/basicinformationpanel.h",
+    "src/macos/colorscheme.cpp",
+    "src/macos/colorscheme.h",
+    "src/macos/directoryattributewatcher.h",
+    "src/macos/dragposition.h",
+    "src/macos/dragposition.mm",
+    "src/macos/filenamecompare.h",
+    "src/macos/filenamecompare.mm",
+    "src/macos/listedfileitem.h",
+    "src/macos/macfilelabel.cpp",
+    "src/macos/macfilelabel.h",
+    "src/macos/macheif.h",
+    "src/macos/macheif.mm",
+    "src/macos/mountedsmb.h",
+    "src/macos/protectedhomefolders.h",
+    "src/macos/quicklook.h",
+    "src/macos/quicklook.mm",
+    "src/macos/terminal.h",
+    "src/macos/terminal.mm",
+    "src/macos/terminaldirectory.h",
+    "src/macos/visiblefilewatcher.h",
+    "src/macos/windowmenubar.h",
+    "src/tests/macheiftest.mm",
+    "src/tests/macquicklooktest.mm",
+    "src/tests/windowsheiftest.cpp",
+    "src/tests/windowsprofiletest.cpp",
+    "src/tests/windowsziptest.cpp",
+    "src/windows/windowscontextmenu.cpp",
+    "src/windows/windowscontextmenu.h",
+    "src/windows/windowsdefaults.cpp",
+    "src/windows/windowsdefaults.h",
+    "src/windows/windowsfont.cpp",
+    "src/windows/windowsfont.h",
+    "src/windows/windowsheif.cpp",
+    "src/windows/windowsheif.h",
+    "src/windows/windowszip.cpp",
+    "src/windows/windowszip.h",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Dolphin m-home contributors"
+
+# Patch context comes from the pinned KIO and KIO Extras revisions in NOTICE.txt.
+# kio/src/kioworkers/file/file_unix.cpp
+[[annotations]]
+path = ["m-home/macos/file/file_unix-macos.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2000-2002 Stephan Kulow <coolo@kde.org>",
+    "2000-2002 David Faure <faure@kde.org>",
+    "2000-2002 Waldo Bastian <bastian@kde.org>",
+    "2006 Allan Sandfeld Jensen <sandfeld@kde.org>",
+    "2007 Thiago Macieira <thiago@kde.org>",
+    "2007 Christian Ehrlicher <ch.ehrlicher@gmx.de>",
+    "2021-2024 Méven Car <meven@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-or-later"
+
+# kio/src/kioworkers/file/file_unix_copy.cpp
+[[annotations]]
+path = ["m-home/macos/file/safe-overwrite.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2000-2002 Stephan Kulow <coolo@kde.org>",
+    "2000-2002 David Faure <faure@kde.org>",
+    "2000-2002 Waldo Bastian <bastian@kde.org>",
+    "2006 Allan Sandfeld Jensen <sandfeld@kde.org>",
+    "2007 Thiago Macieira <thiago@kde.org>",
+    "2007 Christian Ehrlicher <ch.ehrlicher@gmx.de>",
+    "2021-2026 Méven Car <meven@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-or-later"
+
+# kio/src/core/kfileitem.cpp
+[[annotations]]
+path = ["m-home/macos/file/kfileitem-macos.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "1999-2011 David Faure <faure@kde.org>",
+    "2001 Carsten Pfeiffer <pfeiffer@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-or-later"
+
+# kio/src/core/kmountpoint.cpp
+[[annotations]]
+path = ["m-home/macos/file/kmountpoint.cpp-macos-smb.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2003 Waldo Bastian <bastian@kde.org>",
+    "2007 David Faure <faure@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-only"
+
+# kio/src/core/kcoredirlister.cpp
+[[annotations]]
+path = ["m-home/macos/file/kcoredirlister.cpp-macos-smb.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "1998, 1999 Torben Weis <weis@kde.org>",
+    "2000 Carsten Pfeiffer <pfeiffer@kde.org>",
+    "2003-2005 David Faure <faure@kde.org>",
+    "2001-2006 Michael Brade <brade@kde.org>",
+    "2023 Alexander Lohnau <alexander.lohnau@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-or-later"
+
+# kio/src/core/kcoredirlister_p.h
+[[annotations]]
+path = ["m-home/macos/file/kcoredirlister_p.h-macos-smb.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2002-2006 Michael Brade <brade@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-or-later"
+
+# kio/src/core/worker.cpp
+[[annotations]]
+path = ["m-home/macos/file/worker.cpp-macos-smb.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2000 Waldo Bastian <bastian@kde.org>",
+    "2000 Stephan Kulow <coolo@kde.org>",
+    "2023-2025 Harald Sitter <sitter@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-only"
+
+# kio/src/core/scheduler.cpp
+[[annotations]]
+path = ["m-home/macos/file/scheduler.cpp-macos-smb.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2000 Stephan Kulow <coolo@kde.org>",
+    "2000 Waldo Bastian <bastian@kde.org>",
+    "2009, 2010 Andreas Hartmetz <ahartmetz@gmail.com>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-only"
+
+# kio/src/core/socketconnectionbackend.cpp
+[[annotations]]
+path = ["m-home/macos/file/socketconnectionbackend-macos.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2000 Stephan Kulow <coolo@kde.org>",
+    "2000 David Faure <faure@kde.org>",
+    "2007 Thiago Macieira <thiago@kde.org>",
+    "2024 Harald Sitter <sitter@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-or-later"
+
+# kio/src/filewidgets/kfileplacesmodel.cpp
+[[annotations]]
+path = ["m-home/macos/file/kfileplacesmodel-macos.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2007 Kevin Ottens <ervin@kde.org>",
+    "2007 David Faure <faure@kde.org>",
+    "2023 Harald Sitter <sitter@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-only"
+
+# kio/src/filewidgets/kfileplacesitem.cpp
+[[annotations]]
+path = ["m-home/macos/file/kfileplacesitem-macos.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2007 Kevin Ottens <ervin@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-only"
+
+# kio/src/filewidgets/kfileplacesitem_p.h
+[[annotations]]
+path = ["m-home/macos/file/kfileplacesitem_p.h-macos.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2007 Kevin Ottens <ervin@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-only"
+
+# kio/src/kioworkers/trash/trashimpl.cpp
+[[annotations]]
+path = ["m-home/macos/file/trashimpl-macos.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2004 David Faure <faure@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-or-later"
+
+# kio-extras/thumbnail/thumbnail.cpp
+[[annotations]]
+path = ["m-home/macos/preview/thumbnail-macos.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2000 Malte Starostik <malte@kde.org>",
+    "2000 Carsten Pfeiffer <pfeiffer@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "LGPL-2.0-or-later"
+
+# kio-extras/filenamesearch/kio_filenamesearch.cpp
+[[annotations]]
+path = ["m-home/search/windows-local-path.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2010 Peter Penz <peter.penz19@gmail.com>",
+    "2023 Harald Sitter <sitter@kde.org>",
+    "2026 Dolphin m-home contributors",
+]
+SPDX-License-Identifier = "GPL-2.0-or-later"

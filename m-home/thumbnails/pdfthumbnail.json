@@ -1,0 +1,8 @@
+{
+    "CacheThumbnail": true,
+    "KPlugin": {
+        "MimeTypes": ["application/pdf", "application/x-pdf"],
+        "Name": "PDF documents",
+        "Name[ja]": "PDFドキュメント"
+    }
+}

@@ -1,0 +1,3983 @@
+<?xml version="1.0" ?>
+<!DOCTYPE book PUBLIC "-//KDE//DTD DocBook XML V4.5-Based Variant V1.1//EN" "dtd/kdedbx45.dtd" [
+  <!ENTITY % addindex "IGNORE">
+  <!ENTITY % Brazilian-Portuguese "INCLUDE"
+><!-- change language only here -->
+]>
+
+<book id="dolphin" lang="&language;">
+
+<bookinfo>
+<title
+>Manual do &dolphin;</title>
+
+<authorgroup>
+<author
+><firstname
+>Peter</firstname
+> <othername
+></othername
+> <surname
+>Penz</surname
+> <affiliation
+> <address
+><email
+>peter.penz@gmx.at</email
+></address>
+</affiliation>
+</author>
+<author
+><firstname
+>Orville</firstname
+> <surname
+>Bennett</surname
+> <affiliation
+> <address
+>&Orville.Bennett.mail;</address>
+</affiliation>
+</author>
+<author
+><firstname
+>Michael</firstname
+> <surname
+>Austin</surname
+> <affiliation
+> <address
+><email
+>tuxedup@users.sourceforge.net</email
+></address>
+</affiliation>
+</author>
+<author
+><firstname
+>David</firstname
+> <surname
+>Edmundson</surname
+> <affiliation
+> <address
+><email
+>kde@davidedmundson.co.uk</email
+></address>
+</affiliation>
+</author>
+<author
+><firstname
+>Alan</firstname
+> <surname
+>Blanchflower</surname
+> </author>
+<author
+><firstname
+>Frank</firstname
+> <surname
+>Reininghaus</surname
+> <affiliation
+> <address
+><email
+>frank78ac@googlemail.com</email
+></address>
+</affiliation>
+</author>
+<author
+><firstname
+>Yuma</firstname
+> <surname
+>Kakei</surname
+> <affiliation
+> <address
+><email
+>yumasansansan@gmail.com</email
+></address>
+</affiliation>
+</author>
+
+<othercredit role="translator"
+><firstname
+>Marcus</firstname
+><surname
+>Gama</surname
+><affiliation
+><address
+><email
+>marcus.gama@kde.org</email
+></address
+></affiliation
+><contrib
+>Tradução</contrib
+></othercredit
+><othercredit role="translator"
+><firstname
+>André Marcelo</firstname
+><surname
+>Alvarenga</surname
+><affiliation
+><address
+><email
+>alvarenga@kde.org</email
+></address
+></affiliation
+><contrib
+>Tradução</contrib
+></othercredit
+><othercredit role="translator"
+><firstname
+>Geraldo</firstname
+><surname
+>Simião</surname
+><affiliation
+><address
+><email
+>geraldosimiao@fedoraproject.org</email
+></address
+></affiliation
+><contrib
+>Tradução</contrib
+></othercredit
+> 
+</authorgroup>
+
+<copyright>
+<year
+>2006</year>
+<holder
+>Peter Penz</holder>
+</copyright>
+<copyright>
+<year
+>2006</year>
+<holder
+>&Orville.Bennett;</holder>
+<holder
+>Michael Austin</holder>
+</copyright>
+<copyright>
+<year
+>2009</year>
+<holder
+>Frank Reininghaus</holder>
+</copyright>
+<copyright>
+<year
+>2026</year>
+<holder
+>Yuma Kakei</holder>
+</copyright>
+
+<legalnotice
+>&FDLNotice;</legalnotice>
+
+<date
+>24/10/2026</date>
+<releaseinfo
+>KDE Gear 26.12</releaseinfo>
+
+<abstract>
+<para
+>&dolphin; é o gerenciador de arquivos padrão do &kde;, projetado com foco principal na usabilidade. </para>
+</abstract>
+
+<keywordset>
+<keyword
+>KDE</keyword>
+<keyword
+>Dolphin</keyword>
+<keyword
+>Gerenciador de arquivos</keyword>
+<keyword
+>arquivo</keyword>
+<keyword
+>gerenciamento</keyword>
+</keywordset>
+
+</bookinfo>
+
+<chapter id="introduction">
+<title
+>Introdução</title>
+
+<para
+>O &dolphin; é um gerenciador de arquivos para o &plasma; que busca melhorar a usabilidade da interface com o usuário. O &dolphin; destina-se a ser apenas um gerenciador de arquivos, enquanto o &konqueror;, que era o gerenciador de arquivos padrão no &kde; 3 e que ainda pode ser usado para essa tarefa, é um visualizador universal para diversos tipos de arquivo. </para>
+
+<para
+>Essa abordagem de projeto permite que os desenvolvedores se concentrem em otimizar a interface com o usuário para a tarefa específica de gerenciamento de arquivos. </para>
+
+<para
+>Por favor, relate quaisquer problemas ou sugestões de funcionalidades ao autor do &dolphin; por meio da janela de relato de bugs. Ela pode ser acessada em <menuchoice
+><guibutton
+>Abrir menu</guibutton
+><guisubmenu
+>Ajuda</guisubmenu
+> <guimenuitem
+>Relatar bug...</guimenuitem
+></menuchoice
+> (o botão representado por três linhas horizontais na extremidade direita da barra de ferramentas, que também pode ser aberto com a tecla <keycap
+>F10</keycap
+>), no modo padrão sem a barra de menus, ou em <menuchoice
+><guimenu
+>Ajuda</guimenu
+><guimenuitem
+>Relatar bug...</guimenuitem
+></menuchoice
+>, caso a barra de menus esteja visível. </para>
+
+</chapter>
+
+<chapter id="using-dolphin">
+<title
+>Usando o &dolphin;</title>
+
+<sect1 id="dolphin-user-interface">
+<title
+>Interface de usuário do &dolphin;</title>
+
+<para
+>A imagem abaixo mostra a interface de usuário padrão do &dolphin;: </para>
+
+<screenshot>
+<screeninfo
+>Imagem da interface de usuário padrão do &dolphin;</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="default-ui.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Interface de usuário padrão do &dolphin;.</phrase>
+</textobject>
+<caption
+><para
+>Interface de usuário padrão do &dolphin;.</para
+></caption>
+</mediaobject>
+</screenshot>
+
+<para
+>Os elementos da interface padrão são: <itemizedlist>
+
+<listitem id="toolbar"
+><para
+>A barra de ferramentas pode ser usada para acesso rápido a ações frequentemente utilizadas. Na sua extremidade direita, encontra-se o botão <guibutton
+>Abrir menu</guibutton
+>, representado por três linhas horizontais — que também pode ser acessado pressionando a tecla <keycap
+>F10</keycap
+>. Ele permite acessar todos os comandos do aplicativo quando a barra de menus está oculta. A barra de ferramentas pode ser personalizada clicando nela com o botão direito do mouse e selecionando <guimenuitem
+>Configurar barras de ferramentas...</guimenuitem
+> no menu de contexto; alternativamente, é possível acessá-la por meio de <menuchoice
+><guibutton
+>Abrir menu</guibutton
+><guisubmenu
+>Configurar</guisubmenu
+><guimenuitem
+>Configurar barras de ferramentas...</guimenuitem
+></menuchoice
+>, ou ainda através de <menuchoice
+><guimenu
+>Configurações</guimenu
+><guimenuitem
+>Configurar barras de ferramentas...</guimenuitem
+></menuchoice
+> na barra de menus. </para>
+<screenshot>
+<screeninfo
+>Imagem da barra de ferramentas do &dolphin;</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="toolbar.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>A barra de ferramentas padrão.</phrase>
+</textobject>
+<caption>
+<para
+>Os itens da barra de ferramentas, cujos ícones são suficientes para reconhecer o comando, não possuem texto descritivo ao seu lado. Isso pode ser alterado se clicar com o &RMB; e selecionar o item abaixo de <guilabel
+>Mostrar texto</guilabel
+>. O botão <guibutton
+>Abrir menu</guibutton
+>, na extremidade direita da barra de ferramentas, só é exibido se a barra de menus estiver oculta. </para>
+</caption>
+</mediaobject>
+</screenshot>
+</listitem>
+
+<listitem
+><para
+>A barra de localização, que mostra sempre o caminho até a pasta atual. Por padrão, ela é posicionada no meio da barra de ferramentas. Pode ser alternada entre dois modos diferentes. Consulte a <link linkend="location-bar"
+>seção sobre a barra de localização</link
+> para obter mais detalhes. </para
+></listitem>
+
+<listitem
+><para
+>A <link linkend="dolphin-view"
+>área de exibição</link
+>, que apresenta todos os arquivos e pastas da pasta atual. </para
+></listitem>
+
+<listitem
+><para
+>O painel <link linkend="places-panel"
+><guilabel
+>Locais</guilabel
+></link
+>, que fornece acesso rápido aos locais marcados como favoritos e aos outros discos e dispositivos. </para>
+<para
+>O painel também disponibiliza as opções <guilabel
+>Arquivos recentes</guilabel
+> e <guilabel
+>Locais recentes</guilabel
+>, que listam os arquivos e pastas que você utilizou recentemente. </para
+></listitem>
+
+<listitem
+><para
+>A barra de status, que por padrão é exibida na parte inferior esquerda da visualização, mostra o nome, o tamanho e o tipo do arquivo sobre o qual o cursor do mouse está posicionado, ou a quantidade e o tamanho dos arquivos selecionados. Se a barra de status estiver configurada para ocupar toda a largura nas <link linkend="preferences-dialog-interface-bars"
+>configurações</link
+>, um controle deslizante de zoom — que permite ajustar o tamanho dos ícones na visualização — pode ser exibido em sua extremidade direita. </para
+></listitem>
+
+<listitem
+><para
+>A barra de menus (oculta por padrão), que oferece acesso a todos os comandos e opções de configuração. Consulte o capítulo <link linkend="commands-menubar"
+>Referência de comandos</link
+> para obter uma lista completa dos comandos. A barra de menus poderá ser ativada ou desativada com a opção <guimenuitem
+>Mostrar barra de menus</guimenuitem
+> (<keycombo action="simul"
+>&Ctrl;<keycap
+>M</keycap
+></keycombo
+>), disponível no menu <guimenu
+>Configurações</guimenu
+> ou no botão <guibutton
+>Abrir menu</guibutton
+> na barra de ferramentas. </para>
+<para
+>Se a barra de menus estiver oculta, todas as ações estarão disponíveis a partir do botão <guibutton
+>Abrir menu</guibutton
+>. </para
+></listitem>
+
+<listitem
+><para
+>Os painéis adicionais <guilabel
+>Informações</guilabel
+>, <guilabel
+>Pastas</guilabel
+> e <guilabel
+>Terminal</guilabel
+> estão ocultos por padrão. Para mais informações, consulte a seção <link linkend="panels"
+><guilabel
+>Painéis</guilabel
+>.</link
+> </para
+></listitem>
+
+</itemizedlist>
+
+</para>
+
+</sect1>
+
+<sect1 id="dolphin-view">
+<title
+>Área de exibição do &dolphin;</title>
+
+<sect2 id="dolphin-view-using">
+<title
+>Uso da área de exibição</title>
+
+<para
+>A área de exibição mostra todos os arquivos e pastas da pasta atual. Esses itens podem ser acessados e utilizados de diversas formas: </para>
+<itemizedlist>
+
+<listitem
+><para
+>Um arquivo ou pasta pode ser aberto com um clique duplo do &LMB; (ou com um clique simples, caso a opção <guilabel
+>Um clique em arquivos e pastas</guilabel
+> — encontrada na seção <guilabel
+>Clique</guilabel
+> do módulo <menuchoice
+><guimenu
+>Espaço de trabalho</guimenu
+> <guimenuitem
+>Comportamento geral</guimenuitem
+></menuchoice
+> nas &systemsettings; — esteja definida como <guilabel
+>Faz com que abra</guilabel
+>). </para
+></listitem>
+
+<listitem
+><para
+>Ao clicar com o &RMB; em qualquer item ou área em branco ao redor dele, será aberto um menu de contexto que disponibiliza acesso a muitas ações usadas com frequência para o item ou pasta atual, respectivamente. </para
+></listitem>
+
+<listitem
+><para
+>Caso o &LMB; seja pressionado em um item qualquer, mas não imediatamente solto, você poderá arrastar e soltar esse item em outra pasta da área de exibição atual do &dolphin; ou em qualquer outra (em outra janela do &dolphin; ou na mesma, caso esteja dividida - veja na imagem mais adiante), para mover, copiar ou criar um link simbólico. Os itens poderão ainda ser soltos sobre outro aplicativo para abri-los. </para
+></listitem>
+
+</itemizedlist>
+<para
+>O &dolphin; armazena o histórico de pastas visitadas. Para voltar ou avançar no histórico, use os botões correspondentes na barra de ferramentas: </para>
+
+<screenshot>
+<screeninfo
+>Imagem da barra de ferramentas do &dolphin;</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="toolbar-navigation.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Os botões Voltar e Avançar na barra de ferramentas.</phrase>
+</textobject>
+<caption>
+<para
+>Os botões <guibutton
+>Voltar</guibutton
+> e <guibutton
+>Avançar</guibutton
+> na barra de ferramentas podem ser usados para navegar pelo histórico. </para>
+</caption>
+</mediaobject>
+</screenshot>
+
+<para
+>Se você clicar com o &MMB; o item no histórico será aberto em uma nova aba além de manter a aba atual com seu conteúdo. </para>
+</sect2>
+
+<sect2 id="dolphin-view-appearance">
+<title
+>Aparência da área de exibição do &dolphin;</title>
+
+<para
+>O botão <guibutton
+>Configurações de visualização</guibutton
+> na barra de ferramentas controla a aparência da visualização. Clicar no botão alterna entre os modos de visualização. Clicar na seta ao lado dele abre um menu que contém os modos de visualização, botões de <guilabel
+>Zoom</guilabel
+> para alterar o tamanho dos ícones, além das opções <guisubmenu
+>Ordenar por</guisubmenu
+>, <guisubmenu
+>Agrupar por</guisubmenu
+>, <guisubmenu
+>Mostrar informações adicionais</guisubmenu
+>, <guimenuitem
+>Mostrar prévias</guimenuitem
+>, <guimenuitem
+>Mostrar arquivos ocultos</guimenuitem
+>, <guimenuitem
+>Restaurar para os padrões</guimenuitem
+> e <guimenuitem
+>Ajustar o estilo de exibição...</guimenuitem
+>: </para>
+
+<screenshot>
+<screeninfo
+>Captura de tela do menu de configurações de visualização do &dolphin;</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="toolbar-view-settings.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>O botão de configurações de visualização na barra de ferramentas, que controla a aparência da visualização.</phrase>
+</textobject>
+<caption
+><para
+>O botão <guibutton
+>Configurações de visualização</guibutton
+> na barra de ferramentas, que controla a aparência da visualização. </para
+></caption>
+</mediaobject>
+</screenshot>
+
+<para
+>Todas as configurações discutidas abaixo também podem ser alteradas no menu <guimenu
+>Exibir</guimenu
+> e na <link linkend="view-properties-dialog"
+>janela de diálogo de estilo de exibição</link
+>. Por padrão, todas as pastas compartilham o mesmo estilo de exibição. Se você desejar que cada pasta memorize seu próprio estilo de exibição, altere essa opção na <link linkend="preferences-dialog-view-general"
+>aba <guilabel
+>Geral</guilabel
+> das configurações de <guilabel
+>Exibir</guilabel
+></link
+>. </para>
+
+<sect3 id="dolphin-view-modes">
+<title
+>Modos de exibição</title>
+
+<para
+>O &dolphin; possui três modos de visualização, que podem ser selecionados por meio do botão <guibutton
+>Configurações de visualização</guibutton
+> ou em <menuchoice
+><guimenu
+>Exibir</guimenu
+><guisubmenu
+>Alterar modo de exibição</guisubmenu
+></menuchoice
+>. <itemizedlist>
+
+<listitem
+><para
+>No modo de exibição <guibutton
+>Ícones</guibutton
+>, que é o padrão, os arquivos serão representados por um ícone que mostra o tipo do arquivo, assim como será apresentado um ícone de pasta para as subpastas. Os nomes de pastas e arquivos, assim como os itens ativados em <menuchoice
+><guimenu
+>Exibir</guimenu
+><guisubmenu
+>Mostrar informações adicionais</guisubmenu
+></menuchoice
+> são exibidos abaixo dos ícones. </para
+></listitem>
+
+<listitem
+><para
+>O modo de exibição <guilabel
+>Compacto</guilabel
+> mostra o conteúdo das pastas como ícones com o nome de cada um deles ao lado, assim como os itens ativados em <menuchoice
+><guimenu
+>Exibir</guimenu
+><guisubmenu
+>Mostrar informações adicionais</guisubmenu
+></menuchoice
+>, abaixo do nome. Os itens são agrupados em colunas de modo semelhante a <guilabel
+>Exibição resumida</guilabel
+> na caixa de diálogo de arquivos do &kde;. </para
+></listitem>
+
+<listitem
+><para
+>No modo de exibição <guibutton
+>Detalhes</guibutton
+>, o conteúdo da pasta é apresentado como uma lista detalhada, que contém o nome, o tamanho e a data de modificação de cada item. Você pode adicionar novas colunas, clicando no cabeçalho de uma coluna existente com o &RMB;. </para>
+<para
+>No menu de contexto da linha do cabeçalho, você poderá adicionar ou remover o preenchimento lateral marcando ou desmarcando o respectivo item de menu e escolher se a largura das colunas será automática ou personalizada. A largura automática ajusta a largura de todas as colunas de uma vez, de modo a mostrar o item mais longo na coluna por completo, exceto a coluna <guilabel
+>Nome</guilabel
+>, onde a extensão é substituída por <quote
+>...</quote
+> </para>
+<para
+>A ordem das colunas pode ser alterada ao arrastar e soltar os cabeçalhos da coluna, exceto para o cabeçalho <guilabel
+>Nome</guilabel
+>, que sempre será a primeira coluna neste modo de exibição. </para>
+<para
+>O modo de exibição em detalhes permite-lhe ver a pasta atual como uma estrutura em árvore, se a opção <link linkend="preferences-dialog-view-details"
+> Pastas <guilabel
+>Expansíveis</guilabel
+></link
+> estiver ativa. Cada subpasta da pasta atual poderá ser <quote
+>expandida</quote
+> ou <quote
+>recolhida</quote
+> ao clicar em <guiicon
+>
+></guiicon
+> ou no ícone <guiicon
+>v</guiicon
+> próximo a este.</para
+></listitem>
+</itemizedlist>
+</para>
+
+<screenshot>
+<screeninfo
+>Exibição agrupada</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="grouping-view.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Exibição agrupada</phrase>
+</textobject>
+<caption
+><para
+>Todos os modos de exibição oferecem suporte ao agrupamento. O atributo utilizado para o agrupamento pode ser selecionado em <menuchoice
+><guimenu
+>Exibir</guimenu
+><guisubmenu
+>Agrupar por</guisubmenu
+></menuchoice
+>.</para
+></caption>
+</mediaobject>
+</screenshot>
+<!-- end copy to konqueror filemanager.docbook -->
+
+</sect3>
+
+<sect3 id="dolphin-view-information">
+<title
+>Informações na área de exibição</title>
+<para
+>Em todos os modos de exibição, o &dolphin; mostra pelo menos um ícone e um nome para cada item. Se usar a opção <guisubmenu
+>Mostrar informações adicionais</guisubmenu
+> do menu <guimenu
+>Exibir</guimenu
+> ou o menu de contexto do cabeçalho no modo de <guilabel
+>Detalhes</guilabel
+>, poderá selecionar mais informações a serem apresentadas para cada item: </para>
+
+<para
+><guimenuitem 
+>Tamanho</guimenuitem 
+>, <guimenuitem 
+>Modificado</guimenuitem 
+>, <guimenuitem 
+>Criado em</guimenuitem 
+>, <guimenuitem 
+>Acessado</guimenuitem 
+>, <guimenuitem 
+>Tipo</guimenuitem 
+>, <guimenuitem 
+>Classificação</guimenuitem 
+>, <guimenuitem 
+>Etiquetas</guimenuitem 
+> ou <guimenuitem 
+>Comentário</guimenuitem 
+>. </para>
+
+<para
+>Se a indexação de arquivos estiver ativada, informações adicionais — que variam conforme o tipo de arquivo — podem ser selecionadas nos submenus a seguir: <simplelist>
+<member
+><guisubmenu
+>Documento</guisubmenu
+>: Título, autor, editora, número de páginas, número de palavras e número de linhas</member>
+<member
+><guisubmenu
+>Imagem</guisubmenu
+>: Data da fotografia, dimensões, altura, largura e orientação</member>
+<member
+><guisubmenu
+>Áudio</guisubmenu
+>: Álbum, artista, codec de áudio, taxa de bits, duração, gênero, ano de lançamento e faixa</member>
+<member
+><guisubmenu
+>Vídeo</guisubmenu
+>: Proporção de aspecto, codec de áudio, taxa de bits, espaço de cor, dimensões, duração, taxa de quadros, altura, largura, formato de pixel e codec de vídeo</member>
+</simplelist>
+</para>
+
+<para
+>O submenu <guisubmenu 
+>Outros</guisubmenu
+> permite selecionar <guimenuitem 
+>Caminho</guimenuitem 
+>, <guimenuitem 
+>Nome da pasta</guimenuitem 
+>, <guimenuitem 
+>Extensão do arquivo</guimenuitem 
+>, <guimenuitem 
+>Data de exclusão</guimenuitem 
+>, <guimenuitem 
+>Destino do link</guimenuitem 
+>, <guimenuitem 
+>Baixado de</guimenuitem 
+>, <guimenuitem 
+>Permissões</guimenuitem 
+>, <guimenuitem 
+>Proprietário</guimenuitem 
+> ou <guimenuitem 
+>Grupo de usuários</guimenuitem 
+>. </para>
+
+</sect3>
+
+<sect3 id="preview">
+<title
+>Prévia</title>
+
+<para
+>Se a opção <guibutton
+>Mostrar prévias</guibutton
+> estiver ativa, os ícones serão baseados no arquivo atual ou no conteúdo da pasta. Por exemplo, para as imagens será apresentada uma prévia reduzida. </para>
+
+</sect3>
+
+<sect3 id="split-view">
+<title
+>Dividir</title>
+
+<para
+>Ao clicar no botão <guibutton
+>Dividir</guibutton
+> na barra de ferramentas, são exibidas duas visualizações que podem mostrar o conteúdo de pastas diferentes. Isso pode ser útil para mover ou copiar arquivos. Enquanto a visualização estiver dividida, o botão passa a ser identificado como <guibutton
+>Fechar</guibutton
+> e serve para encerrar uma das duas visualizações. </para>
+
+</sect3>
+
+</sect2>
+<!-- begin copy to konqueror filemanager.docbook -->
+<sect2 id="selection">
+<title
+>Seleção de itens na área de exibição</title>
+
+<para
+>Existem diversas formas de selecionar os itens na área de exibição. Quando um grupo de itens estiver selecionado, qualquer ação realizada, como <menuchoice
+><guimenuitem
+>Cortar</guimenuitem
+></menuchoice
+>, <menuchoice
+><guimenuitem
+>Copiar</guimenuitem
+></menuchoice
+>, <menuchoice
+><guimenuitem
+>Mover para a Lixeira</guimenuitem
+></menuchoice
+> e as operações de arrastar e soltar, afetarão todos os itens selecionados. </para>
+
+<sect3 id="selection-mouse">
+<title
+>Seleção de itens usando o mouse</title>
+
+<itemizedlist>
+
+<listitem
+><para
+>Clique com o &LMB; em um local da área de exibição, desenhe um retângulo em torno de um grupo de itens e depois solte o botão. Essa ação irá selecionar todos os itens dentro do retângulo e limpar a seleção anterior. Se a tecla &Shift; estiver pressionada durante esse processo, a seleção anterior será mantida. </para
+></listitem>
+
+<listitem
+><para
+>Se manter pressionada a tecla &Ctrl; enquanto clica em um item com o &LMB;, o estado de seleção deste item será alterado. Se a tecla &Ctrl; estiver pressionada enquanto desenha um retângulo em torno de um grupo de itens, como descrito logo acima, o estado de seleção de todos os itens dentro do retângulo será alterado. </para
+></listitem>
+
+<listitem
+><para
+>Se a tecla &Shift; estiver pressionada enquanto clica em um item com o &LMB;, todos os itens que estiverem entre o item selecionado anteriormente e o item clicado neste momento serão selecionados. </para
+></listitem>
+
+<listitem
+><para
+>Se a opção <guilabel
+>Mostrar marcador de seleção</guilabel
+> estiver ativa na aba <link linkend="preferences-dialog-view-general"
+><guilabel
+>Geral</guilabel
+> das configurações de<guilabel
+>Exibir</guilabel
+></link
+>, irá aparecer um pequeno botão <guiicon
+>+</guiicon
+> ou <guiicon
+>-</guiicon
+> no canto superior esquerdo do item imediatamente sob o ponteiro do mouse. Clicar nesse símbolo irá marcar ou desmarcar o item, respectivamente. </para
+></listitem>
+
+<listitem
+><para
+>No modo de seleção, que pode ser ativado por meio de <menuchoice
+><guimenu
+>Editar</guimenu
+><guimenuitem
+>Selecionar arquivos e pastas</guimenuitem
+></menuchoice
+> ou pressionando a tecla <keycap
+>Espaço</keycap
+>, clicar em um item com o &LMB; faz com que ele seja selecionado ou desmarcado. Uma barra com ações para os itens selecionados é exibida na parte inferior da visualização. Clique em <guibutton
+>Sair do modo de seleção</guibutton
+> ou pressione a tecla &Esc; para sair deste modo. </para
+></listitem>
+
+</itemizedlist>
+
+</sect3>
+
+<sect3 id="selection-keyboard">
+<title
+>Seleção de itens usando o teclado</title>
+
+<itemizedlist>
+
+<listitem
+><para
+>Se for pressionada uma tecla de cursor, como <keycap
+>Page Up</keycap
+>, <keycap
+>Page Down</keycap
+>, <keycap
+>Home</keycap
+> ou <keycap
+>End</keycap
+>, será selecionado o novo item atual, cancelando a seleção anterior. </para
+></listitem>
+
+<listitem
+><para
+>Se manter pressionada a tecla &Ctrl; enquanto pressiona uma das teclas acima, a seleção ficará inalterada. </para
+></listitem>
+
+<listitem
+><para
+>Se manter pressionada a tecla &Shift; enquanto pressiona numa das teclas acima, todos os itens entre o item selecionado anteriormente e o atual ficarão selecionados. </para
+></listitem>
+
+<listitem
+><para
+>Se manter pressionada a combinação de teclas <keycombo action="simul"
+>&Ctrl;<keysym
+>Espaço</keysym
+></keycombo
+>, o estado de seleção do item atual será alterado. </para
+></listitem>
+
+<listitem
+><para
+><keycombo action="simul"
+>&Ctrl;<keycap
+>A</keycap
+></keycombo
+> seleciona todos os itens na área de exibição. </para
+></listitem>
+
+<listitem
+><para
+><keycombo action="simul"
+>&Ctrl;&Shift;<keycap
+>A</keycap
+></keycombo
+> alterna o estado de seleção de todos os itens da área de exibição. </para
+></listitem>
+
+<listitem
+><para
+>Selecione um arquivo ou pasta, digitando as primeiras letras do seu nome, para que seja selecionado o primeiro item correspondente. Para limpar a seleção e cancelar a pesquisa com o teclado, pressione &Esc; ou espere um pouco mais que o tempo-limite de 1 segundo. </para
+></listitem>
+</itemizedlist>
+<!-- END copy to konqueror filemanager.docbook -->
+</sect3>
+
+</sect2>
+
+</sect1>
+
+<!--FIXME replace with links to KDE Fundamentals when location bar in file dialog
+has all features from dolphin ?-->
+
+<sect1 id="location-bar">
+<title
+>Barra de localização</title>
+
+<para
+>A barra de localização exibe o caminho para a pasta atual. Por padrão, ela faz parte da barra de ferramentas. Se você remover o item <guilabel
+>Barra de localização</guilabel
+> da barra de ferramentas, por meio da janela <guilabel
+>Configurar barras de ferramentas</guilabel
+>, ela passará a ser exibida acima da área de visualização do &dolphin;. Se a área de visualização estiver dividida, cada parte terá sua própria barra de localização. A barra de localização possui dois modos. </para>
+
+<sect2 id="location-bar-bread-crumb">
+<title
+>Modo de Navegação</title>
+
+<para
+>No modo de <quote
+>navegação</quote
+>, que é o padrão, cada nome de pasta no caminho até a pasta atual é um botão que pode ser clicado para abrir rapidamente essa pasta. Além disso, clicar no símbolo <quote
+>&gt;</quote
+> à direita de uma pasta, irá abrir um menu que permite-lhe abrir rapidamente uma subpasta dessa pasta. </para>
+
+<screenshot>
+<screeninfo
+>Imagem da barra de localização no modo de navegação</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="locationbar-breadcrumb.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Barra de localização no modo de navegação.</phrase>
+</textobject>
+<caption
+><para
+>Barra de localização no modo de navegação.</para
+></caption>
+</mediaobject>
+</screenshot>
+
+</sect2>
+
+<sect2 id="location-bar-editable">
+<title
+>Modo de Edição</title>
+
+<para
+>Quando estiver no modo de navegação, clicar na área vazia à direita do caminho com o &LMB;, irá mudar a barra de localização para o modo de <quote
+>edição</quote
+>, no qual você poderá editar o caminho com o teclado. Para voltar para o modo de navegação, clique na marcação à direita da barra de localização com o &LMB;. </para>
+
+<screenshot>
+<screeninfo
+>Imagem da barra de localização no modo de edição</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="locationbar-editable.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Barra de localização no modo de edição.</phrase>
+</textobject>
+<caption
+><para
+>Barra de localização no modo de edição.</para
+></caption>
+</mediaobject>
+</screenshot>
+
+<sect3 id="location-bar-editable-kio-workers">
+<title
+>Usando workers KIO</title>
+
+<para
+>Se a barra de localização estiver vazia no modo de edição, irá aparecer uma lista em frente à barra com todos os workers KIO disponíveis no seu sistema. Workers KIO são programas incorporados ao &kde;, que adicionam suporte a diversos protocolos, tanto no &dolphin; quanto em outros aplicativos do &kde;.</para>
+
+<para
+>Por exemplo, com o worker KIO <quote
+>fish</quote
+>, o &dolphin; pode ser usado para gerenciar arquivos e pastas em uma máquina remota que esteja acessível por <acronym
+>SSH</acronym
+>. Para isso, você deve digitar <userinput
+>fish://usuário@servidor</userinput
+> na barra de localização. Pode ser feito um gerenciamento de arquivos remotos semelhantes em máquinas que estejam acessíveis pelos protocolos  &FTP;, &NFS;, SFTP, &SMB; (&CIFS;) ou WebDAV.</para>
+
+<para
+>Também é possível usar o menu suspenso de workers KIO para acessar a pasta da área de trabalho, fontes, programas instalados, Lixeira e dispositivos conectados ao seu computador. Veja o menu suspenso a seguir para conhecer todos os recursos disponíveis pelos workers KIO no seu sistema. </para>
+<screenshot>
+<screeninfo
+>Captura de tela da lista de workers KIO</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="locationbar-kio-workers-menu.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Barra de localização mostrando a lista de workers KIO disponíveis.</phrase>
+</textobject>
+<caption
+><para
+>Lista de workers KIO disponíveis.</para
+></caption>
+</mediaobject>
+</screenshot>
+
+</sect3>
+</sect2>
+
+<sect2 id="location-place-context">
+<title
+>Locais e contexto</title>
+<!--FIXME this is now in file dialog in 4.11-->
+<para
+>Se o painel <guilabel
+>Locais</guilabel
+> estiver oculto, em ambos os modos aparece um ícone adicional à frente do caminho. Você pode clicar no ícone com o &LMB; para abrir um menu que oferece o acesso rápido aos <quote
+>locais</quote
+> e aos dispositivos de armazenamento. Leia a <link linkend="places-panel"
+>seção sobre o painel Locais</link
+> para obter mais detalhes. </para>
+
+<screenshot>
+<screeninfo
+>Barra de localização com o ícone dos Locais</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="locationbar-places-icon.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Barra de localização com o ícone dos Locais</phrase>
+</textobject>
+</mediaobject>
+</screenshot>
+
+<para
+>O menu de contexto da barra de localização oferece ações para copiar e colar o caminho usando a área de transferência, abrir a pasta atual em uma nova aba ou janela e alternar entre os modos (<guimenuitem
+>Editar</guimenuitem
+> e <guimenuitem
+>Navegar</guimenuitem
+>). Marque a opção <guimenuitem
+>Mostrar caminho completo</guimenuitem
+> para exibir o caminho completo, começando pela pasta raiz do sistema de arquivos, em vez do caminho que tem início no item atual de locais. </para>
+
+<screenshot>
+<screeninfo
+>Menu de contexto da barra de localização</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="locationbar-context-menu.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Menu de contexto da barra de localização</phrase>
+</textobject>
+</mediaobject>
+</screenshot>
+
+</sect2>
+
+</sect1>
+
+<sect1 id="panels">
+<title
+>Painéis</title>
+
+<para
+>O &dolphin; permite colocar um conjunto de painéis ao lado da área de exibição. Eles podem ser ativados com a opção <menuchoice
+><guimenu
+>Exibir</guimenu
+><guisubmenu
+>Mostrar painéis</guisubmenu
+></menuchoice
+>. Se quiser mover os painéis para uma posição diferente, até mesmo para fora da janela, basta desbloqueá-los e depois clicar no título do painel a ter sua posição alterada e, então, arrastá-lo para o local desejado. </para>
+
+<sect2 id="places-panel">
+<title
+>Locais</title>
+<!--FIXME difference between places panel in dolphin + kde filedialog + konqueror:
+context menu Icon Size? No different entries ?-->
+<para
+>O painel <guilabel
+>Locais</guilabel
+> fica, por padrão, no lado esquerdo da janela. O painel <guilabel
+>Locais</guilabel
+> exibe os locais que você marcou como favoritos. Ele também mostra locais remotos, itens acessados ​​recentemente e quaisquer discos ou mídias conectados ao computador. A ordem desses itens pode ser alterada por meio de arrastar e soltar. </para>
+
+<para
+>A forma mais simples de adicionar uma pasta ao painel <guilabel
+>Locais</guilabel
+> é arrastar e soltar a pasta nesse painel. Além disso, você poderá clicar dentro do painel com o &RMB; e escolher a opção <menuchoice
+><guimenuitem
+>Adicionar entrada...</guimenuitem
+></menuchoice
+> no menu de contexto. O primeiro procedimento cria um favorito em nível de sistema, enquanto o segundo pode ser usado para adicionar a localização atual da barra de localização ou de outra pasta ou dispositivo desejado. Será aberta uma caixa de diálogo onde a legenda, a localização e o ícone poderão ser alterados, além de permitir a indicação de que o uso desse item será restrito ao &dolphin;. </para>
+
+<para
+>Se clicar com o &RMB; irá abrir o menu de contexto para editar, adicionar, ocultar ou remover os itens. Também é possível alterar o tamanho dos ícones para um dos valores predefinidos ou bloquear/desbloquear os painéis. </para>
+<para
+>O menu de contexto tem uma ação para abrir o item em uma nova aba. Os dispositivos podem ser desmontados usando o menu de contexto. </para>
+</sect2>
+
+<sect2 id="information-panel">
+<title
+>Informações</title>
+
+<para
+>O painel <guilabel
+>Informações</guilabel
+> mostra dados estendidos sobre os itens selecionados, sobre a pasta atual ou sobre o arquivo onde o ponteiro do mouse se encontra, incluindo o seu tamanho, tipo e data da última modificação. A informação também inclui uma prévia ampliada do arquivo selecionado. Você também poderá atribuir a ele uma avaliação, etiquetas de identificação e comentários. </para>
+<!--FIXME panel context menu-->
+</sect2>
+
+<sect2 id="folders-panel">
+<title
+>Pastas</title>
+
+<para
+>O painel <guilabel
+>Pastas</guilabel
+> mostra uma estrutura de exibição em árvore do sistema de arquivos. Ele só apresenta as pastas. Ao selecionar uma pasta com o &LMB;, a área de exibição do &dolphin; muda para apresentar o conteúdo da pasta selecionada. </para>
+<para
+>Use <guimenuitem
+>Limitar ao diretório pessoal</guimenuitem
+> no menu de contexto do painel para ocultar, na visualização em árvore, todas as pastas, exceto a sua pasta <guilabel
+>Pessoal</guilabel
+> (Home), enquanto você estiver dentro dela. </para>
+</sect2>
+
+<sect2 id="terminal-panel">
+<title
+>Terminal</title>
+
+<para
+>Este painel contém um terminal. O terminal será aberto na pasta que se encontra visível na área de exibição do &dolphin;. Mudar de pasta na área de exibição ativa do &dolphin; irá mudar a pasta de trabalho do terminal e vice-versa. O terminal funciona apenas com mídias locais. </para>
+
+</sect2>
+
+</sect1>
+
+<sect1 id="quick-tips">
+<title
+>Dicas rápidas</title>
+
+<para
+>A seguir será apresentado um conjunto de dicas para economizar tempo na utilização do &dolphin;. </para>
+
+<sect2 id="quick-bookmarking">
+<title
+>Criação rápida de favoritos</title>
+
+<para
+>Para criar rapidamente um favorito associado à pasta atual no painel <guilabel
+>Locais</guilabel
+>, clique com o &RMB; no espaço de trabalho e na opção <menuchoice
+><guimenuitem
+>Adicionar aos Locais</guimenuitem
+></menuchoice
+> no menu de contexto. </para>
+
+<note>
+    <para
+>A visibilidade do item de menu correspondente pode ser alternada através do <link linkend="preferences-dialog-context-menu"
+>&dolphin; configurações do menu de contexto</link
+>. </para>
+</note>
+
+</sect2>
+
+<sect2 id="filter-files">
+<title
+>Filtragem de arquivos</title>
+
+<para
+>O &dolphin; consegue filtrar uma seleção de arquivos, &ie;, mostrar somente esses itens na área de exibição, cujo nome contém um determinado texto. Por exemplo, se quiser mostrar apenas os arquivos <acronym
+>MP3</acronym
+> que existem em determinada pasta, poderá filtrar com o texto <quote
+>.mp3</quote
+>. </para>
+
+<para
+>Para filtrar arquivos, primeiro ative a barra de filtros pressionando <keycombo action="simul"
+>&Ctrl;<keycap
+>I</keycap
+></keycombo
+> ou através do menu: <menuchoice
+> <guimenu
+>Editar</guimenu
+><guimenuitem
+>Filtrar...</guimenuitem
+> </menuchoice
+>. Você pode então inserir o texto a ser filtrado na barra de filtragem. A barra de  filtragem pode ser desativada pressionando &Esc; ou clicando com o botão esquerdo do mouse no ícone <guiicon
+>Ocultar a barra de filtragem</guiicon
+>. </para>
+
+<para
+>A caixa de seleção na barra de filtros define como o texto inserido é interpretado: <guilabel
+>Texto simples</guilabel
+>, <guilabel
+>Padrão Glob</guilabel
+> (p. ex., <userinput
+>*.mp3</userinput
+>) ou <guilabel
+>Expressão regular</guilabel
+>. O botão <guilabel
+>Corresponder maiúsculas e minúsculas</guilabel
+> faz com que o filtro leve em conta a diferença entre letras maiúsculas e minúsculas, e o botão <guilabel
+>Manter filtro ao mudar de pasta</guilabel
+> mantém o filtro ativo ao abrir outra pasta. </para>
+
+</sect2>
+
+<sect2 id="finding-searching-in-file">
+<title
+>Localizar arquivos e pesquisar no conteúdo do arquivos</title>
+<!-- FIXME search in hidden files + folders View -> Show Hidden Files has to be enabled ? -->
+<!-- https://bugs.kde.org/show_bug.cgi?id=361557 No clear way to open configuration dialog for Baloo search engine -->
+<para
+>O &dolphin; é capaz de pesquisar arquivos e o conteúdo dos arquivos. Ao pressionar <keycombo action="simul"
+> &Ctrl;<keycap
+>F</keycap
+></keycombo
+>, selecionar <menuchoice
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Pesquisar...</guimenuitem
+> </menuchoice
+> ou clicar no botão <guibutton
+>Pesquisar</guibutton
+> na barra de ferramentas, a barra de pesquisa será aberta, já configurada para buscar arquivos na pasta atual e em suas subpastas. Basta começar a digitar no campo de entrada para que a pesquisa seja iniciada imediatamente. <screenshot>
+<screeninfo
+>Pesquisar por nome dos arquivos e pelo seu conteúdo</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="search-bar.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Pesquisar por nome dos arquivos e pelo seu conteúdo</phrase>
+</textobject>
+<caption
+><para
+>O &dolphin; executando uma pesquisa pelos arquivos e pelo seu conteúdo.</para
+></caption>
+</mediaobject>
+</screenshot>
+</para>
+
+<para
+>Na <guilabel
+>Pesquisa simples</guilabel
+>, a busca não diferencia maiúsculas de minúsculas, e o termo pesquisado é interpretado como uma expressão regular, e não como um padrão com caracteres curinga. Por exemplo, utilize <userinput
+>.*</userinput
+> em vez de <userinput
+>*</userinput
+> para corresponder a qualquer quantidade de caracteres: <userinput
+>relatório.*2026</userinput
+> localiza arquivos cujos nomes contenham <quote
+>relatório</quote
+> seguido de <quote
+>2026</quote
+>.</para>
+
+<para
+>Os botões abaixo da caixa de entrada definem onde realizar a pesquisa. A opção <guibutton
+>Aqui</guibutton
+> pesquisa na pasta que estava aberta no momento em que a busca foi iniciada, bem como em suas subpastas. A opção <guibutton
+>Em qualquer lugar</guibutton
+> pesquisa em todos os locais indexados (caso a indexação de arquivos esteja em uso) ou, na ausência desta, em todas as pastas a partir da pasta raiz.</para>
+
+<screenshot>
+<screeninfo
+>Pesquisa com opções de filtragem</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="search-filter.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Pesquisa com opções de filtragem</phrase>
+</textobject>
+<caption
+><para
+>&dolphin; pesquisando com as opções de <guibutton
+>Filtrar</guibutton
+>.</para
+></caption>
+</mediaobject>
+</screenshot>
+
+<para
+>Use o botão <guibutton
+>Filtrar</guibutton
+> ao lado da caixa de entrada para refinar a forma de pesquisa: </para>
+
+<itemizedlist>
+<listitem
+><para
+><guilabel
+>Pesquisar em</guilabel
+> define se a busca deve ser realizada apenas nos <guilabel
+>Nomes de arquivo</guilabel
+> ou também no <guilabel
+>Conteúdo do arquivo</guilabel
+>. </para
+></listitem>
+
+<listitem
+><para
+><guilabel
+>Pesquisar usando</guilabel
+> seleciona a ferramenta de pesquisa. A <guilabel
+>Pesquisa simples</guilabel
+> busca nos arquivos diretamente e funciona sem necessidade de preparação. A <guilabel
+>Indexação de arquivos</guilabel
+> utiliza o banco de dados do indexador de arquivos (Baloo), que fornece resultados muito rapidamente, mas encontra apenas arquivos presentes em pastas indexadas. As pastas que são indexadas podem ser configuradas nas &systemsettings;. </para
+></listitem>
+
+<listitem
+><para
+>Se a <guilabel
+>Indexação de arquivos</guilabel
+> for utilizada, os resultados poderão ser ainda mais refinados por <guilabel
+>Tipo de arquivo</guilabel
+>, <guilabel
+>Modificado desde</guilabel
+>, <guilabel
+>Avaliação</guilabel
+> e <guilabel
+>Etiquetas</guilabel
+>. </para
+></listitem>
+
+<listitem
+><para
+>Para buscas mais avançadas, o botão na parte inferior instala ou abre o <application
+>KFind</application
+>. </para
+></listitem>
+</itemizedlist>
+
+<para
+>Use o ícone Salvar, na extremidade direita da caixa de entrada, para salvar uma pesquisa no painel <guilabel
+>Locais</guilabel
+> e, assim, poder acessá-la rapidamente no futuro. </para>
+</sect2>
+
+<sect2 id="mounting-storage-media">
+<title
+>Montagem de dispositivos removíveis</title>
+
+<para
+>Uma forma rápida de montar dispositivos removíveis é clicar no dispositivo dentro do painel <guilabel
+>Locais</guilabel
+>. Isso irá montar e abrir o dispositivo no &dolphin;. </para>
+
+</sect2>
+
+<sect2 id="undo-actions">
+<title
+>Desfazer ações</title>
+
+<para
+>O &dolphin; é capaz de desfazer ou anular as alterações que os usuários tiverem feito nos arquivos. Por exemplo, se você enviou um arquivo para a Lixeira, o &dolphin; consegue desfazer essa ação e restaurar na pasta a que pertencia anteriormente. Para anular uma ação, pressione <keycombo action="simul"
+>&Ctrl;<keycap
+>Z</keycap
+></keycombo
+> ou selecione a opção <menuchoice
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Desfazer: (nome da ação)</guimenuitem
+> </menuchoice
+>, &eg;, <guimenuitem
+>Desfazer: Renomear</guimenuitem
+>. </para>
+
+</sect2>
+<!-- FIXME https://phabricator.kde.org/D10698-->
+<sect2 id="batch-rename">
+<title
+>Renomear um conjunto de arquivos</title>
+<para
+>O &dolphin; é capaz de renomear um conjunto de arquivos ao mesmo tempo. Cada arquivo terá o nome indicado, seguido de um número correspondente ao número de arquivos escolhidos para nomeação, como &eg;, Imagem1.png, Imagem2.png, Imagem3.png. Isso é útil quando tiver, &eg;, um conjunto de arquivos de fotos tiradas com uma máquina fotográfica digital. </para>
+<!--double click-->
+<para
+>Se quiser renomear um conjunto de arquivos, primeiro selecione os arquivos a serem renomeados. Isso pode ser feito clicando o &LMB; e desenhando um retângulo ao redor dos arquivos a serem renomeados ou manter pressionado o &Ctrl; e clicar em cada um desses arquivos (consulte <link linkend="selection"
+>Seleção dos itens na área de exibição</link
+> para obter mais detalhes). Então abra a caixa de diálogo para alteração de nomes em lote pressionando a tecla <keycap
+>F2</keycap
+> ou através do menu <menuchoice
+> <guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Renomear...</guimenuitem
+> </menuchoice
+> </para>
+
+<para
+>Você terá então que inserir o nome que deseja dar aos arquivos. O caractere # também deverá estar presente dentro do nome. Os arquivos serão renomeados, sendo que o caractere <userinput
+>#</userinput
+> será substituído por um número diferente para cada arquivo. </para>
+
+<para
+>Se todas as extensões de arquivos na sua seleção forem diferentes, o nome de todos os arquivos pode ser alterado sem usar <userinput
+>#</userinput
+> enquanto preserva as extensões dos arquivos. Isto é útil, &eg;, para renomear o nome de um arquivo de vídeo e todos os arquivos de legenda associados que tenham os mesmos nomes de arquivo, mas com extensões diferentes. </para>
+</sect2>
+
+<sect2 id="compare-files">
+<title
+>Comparar uma seleção de arquivos ou pastas</title>
+
+<para
+>Se o &kompare; estiver instalado, você poderá usá-lo para ver as diferenças entre dois arquivos ou pastas. </para>
+
+<para
+>Primeiro selecione os dois arquivos ou pastas a serem comparados. Depois, inicie o aplicativo &kompare; com a opção do menu <menuchoice
+> <guimenu
+>Ferramentas</guimenu
+> <guimenuitem
+>Comparar arquivos</guimenuitem
+> </menuchoice
+>. O &kompare; irá então abrir mostrando as diferenças entre os arquivos ou pastas. </para>
+
+</sect2>
+
+</sect1>
+
+</chapter>
+
+<chapter id="configuring-dolphin">
+<title
+>Configuração do &dolphin;</title>
+
+<para
+>O &dolphin; diferencia dois tipos de configuração: <itemizedlist>
+
+<listitem
+><para
+>A configuração que afeta o comportamento geral do &dolphin;, que pode ser definida na <link linkend="preferences-dialog"
+>caixa de diálogo de Preferências</link
+>. </para
+></listitem>
+
+<listitem
+><para
+>A configuração que define como deve ser apresentado o conteúdo de uma pasta no &dolphin;. Essa configuração é chamada de <link linkend="view-properties"
+>Estilo de exibição</link
+> e pode ser controlada com os botões da barra de ferramentas, através do menu <guimenu
+>Exibir</guimenu
+> e com a <link linkend="view-properties-dialog"
+>caixa de diálogo do estilo de exibição</link
+>. Na configuração padrão, todas as pastas usam o mesmo estilo de exibição, mas o &dolphin; também pode ser configurado para lembrar o estilo de exibição de cada pastas separadamente na aba <link linkend="preferences-dialog-view-general"
+><guilabel
+>Geral</guilabel
+> das configurações de <guilabel
+>Exibir</guilabel
+></link
+>. </para
+></listitem>
+
+</itemizedlist>
+
+</para>
+
+<sect1 id="preferences-dialog">
+<title
+>Caixa de diálogo Preferências do &dolphin;</title>
+<para
+>A janela de preferências é aberta por meio de <menuchoice
+><guibutton
+>Abrir menu</guibutton
+><guisubmenu
+>Configurar</guisubmenu
+> <guimenuitem
+>Configurar &dolphin;...</guimenuitem
+></menuchoice
+>, ou por meio de <menuchoice
+><guimenu
+>Configurações</guimenu
+><guimenuitem
+>Configurar &dolphin;...</guimenuitem
+></menuchoice
+>, caso a barra de menus esteja visível. As configurações estão divididas em vários grupos, que podem ser acessados ​​clicando no ícone correspondente à esquerda da janela. O campo de pesquisa, localizado acima dos ícones, pode ser utilizado para encontrar uma configuração rapidamente. </para>
+
+<para
+>Partes das configurações de <guilabel
+>Interface</guilabel
+> e <guilabel
+>Exibir</guilabel
+> são compartilhadas com o &konqueror; no modo de gerenciador de arquivos. </para>
+
+<sect2 id="preferences-dialog-interface">
+<title
+>Interface</title>
+
+<para
+>Este grupo contém as opções que controlam o comportamento geral e aparência da janela do &dolphin;. O grupo está ainda dividido em cinco subgrupos que poderão ser acessados usando a barra de abas no topo. <screenshot>
+<screeninfo
+>Imagem das configurações da página Interface, na caixa de diálogo de preferências do &dolphin;</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="preferences-interface-folders-and-tabs.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Configurações da interface.</phrase>
+</textobject>
+<caption
+><para
+>Configurações da Interface na janela de preferências do &dolphin;.</para
+></caption>
+</mediaobject>
+</screenshot>
+
+</para>
+
+<sect3 id="preferences-dialog-interface-folders-tabs">
+<title
+>Aba Pastas e abas</title>
+
+<itemizedlist>
+
+<listitem
+><para
+>A opção <guilabel
+>Mostrar ao iniciar</guilabel
+> permite escolher o que é exibido quando o &dolphin; é iniciado. </para>
+<para
+>Se o item <guilabel
+>Pastas, abas e estado da janela da última vez</guilabel
+> estiver selecionado, então </para>
+<itemizedlist>
+<listitem>
+<para
+>Quando iniciado a partir do &GUI; ou CLI sem nenhum &URL;s, o &dolphin; restaura a sessão</para>
+</listitem>
+<listitem>
+<para
+>Ao reiniciar com o &dolphin; aberto, ele restaura a sessão normalmente depois que o sistema volta</para>
+</listitem>
+<listitem>
+<para
+>Quando iniciado com &URL;s, &dolphin; é aberta uma janela que mostra esses &URL;s em vez de restaurar a sessão</para>
+</listitem>
+<listitem>
+<para
+>Quando o &dolphin; já está em execução e uma nova janela é aberta, essa nova janela mostra uma única aba com o mesmo &URL; como era visível na instância &dolphin; previamente aberta</para>
+</listitem>
+</itemizedlist>
+<para
+>Alternativamente, selecione o segundo item para abrir sempre uma pasta específica ao iniciar. O local da pasta pode ser inserido diretamente ou escolhido por meio de uma janela de diálogo, que pode ser aberta clicando no botão que exibe um ícone de "pasta". Além disso, é possível definir o local atual ou o local padrão (que corresponde à pasta pessoal do usuário) como a pasta de inicialização, clicando nos botões <guibutton
+>Usar localização atual</guibutton
+> ou <guibutton
+>Usar localização padrão</guibutton
+>. </para
+></listitem>
+
+<listitem
+><para
+><guilabel
+>Manter uma janela única do Dolphin, abrindo as pastas novas em abas</guilabel
+> controla se o &dolphin; deve abrir uma nova pasta em uma nova aba da instância atual quando chamada externamente. Se esta opção estiver desabilitada, as novas pastas serão abertas em novas instâncias do &dolphin;. Por padrão, esta opção está desabilitada. </para
+></listitem>
+
+<listitem
+><para
+><guilabel
+>Exibir caminho completo na barra de título</guilabel
+> torna mais fácil a distinção entre arquivos ou pastas com o mesmo nome em diferentes diretórios. </para
+></listitem>
+
+<listitem
+><para
+><guilabel
+>Mostrar a barra de filtragem</guilabel
+> controla se a barra de filtragem é exibida ou não em novas janelas. Consulte a <link linkend="filter-files"
+>seção sobre a barra de filtragem</link
+> para obter mais detalhes. </para
+></listitem>
+
+<listitem
+><para
+><guilabel
+>Sempre mostrar a barra de abas</guilabel
+> exibe a barra de abas mesmo quando apenas uma aba está aberta, e <guilabel
+>Mostrar botão de fechar nas abas</guilabel
+> adiciona um botão a cada aba para fechá-la. </para
+></listitem>
+
+<listitem
+><para
+><guilabel
+>Estilo da aba</guilabel
+> controla a largura das abas: a largura de cada aba se adapta ao nome da pasta, todas as abas têm a mesma largura fixa, ou as abas abrangem toda a largura disponível. </para
+></listitem>
+
+<listitem
+><para
+><guilabel 
+>Abrir novas abas</guilabel 
+> controla se uma nova aba é aberta <guilabel 
+>Após a aba atual</guilabel 
+> ou <guilabel 
+>No fim da barra de abas</guilabel 
+>. </para
+></listitem>
+
+<listitem
+><para
+><guilabel
+>Ao fechar uma exibição dividida</guilabel
+> define qual exibição é fechada quando você desativa o modo de exibição dividida — por exemplo, ao pressionar <keycap
+>F3</keycap
+>: <guilabel
+>Fechar painel ativo</guilabel
+>, <guilabel
+>Fechar painel inativo</guilabel
+> ou <guilabel
+>Fechar painel à direita</guilabel
+>. </para
+></listitem>
+
+<listitem
+><para
+><guilabel
+>Abrir novas janelas no modo de exibição dividida</guilabel
+> controla se a <link linkend="split-view"
+>exibição do &dolphin;</link
+> é dividida em novas janelas ou não. </para
+></listitem>
+
+</itemizedlist>
+
+</sect3>
+
+<sect3 id="preferences-dialog-interface-previews">
+<title
+>Aba Prévias</title>
+
+<para
+>Nesta aba, você pode configurar para quais tipos de arquivo as prévias serão exibidas. Além disso, é possível definir o tamanho máximo dos arquivos — em armazenamento local ou remoto — para os quais as prévias serão geradas. </para>
+<para
+>Se a opção <guilabel
+>Mostrar prévias das pastas</guilabel
+> estiver ativada, prévias de alguns arquivos contidos em uma pasta em um armazenamento remoto serão exibidas dentro do ícone da pasta. Isso pode ser lento e consumir muitos recursos de rede; por isso, talvez seja recomendável desativar essa opção caso você utilize conexões lentas ou com limite de dados. </para>
+</sect3>
+
+<sect3 id="preferences-dialog-interface-confirmations">
+<title
+>Aba Confirmações</title>
+<para
+>Nesta aba, você pode ativar caixas de diálogo de aviso que são exibidas antes de ações potencialmente prejudiciais, como mover arquivos ou pastas para a lixeira, excluí-los, esvaziar a lixeira ou fechar janelas com várias abas. </para>
+<para
+>Também é possível escolher a ação padrão <guilabel
+>Ao abrir um arquivo executável</guilabel
+>. Há três opções: <guilabel
+>Sempre perguntar</guilabel
+>, <guilabel
+>Abrir no aplicativo</guilabel
+> e <guilabel
+>Executar script</guilabel
+>. </para>
+<warning
+><para
+>As configurações na seção <guilabel
+>Solicitar confirmação em aplicativos do KDE quando</guilabel
+> afetam as operações de arquivo no &dolphin;, &konqueror;, &gwenview; e em todos os aplicativos do &kde; que utilizam a janela de diálogo de arquivos padrão do &kde;, enquanto as configurações na seção <guilabel
+>Solicitar confirmação no Dolphin quando</guilabel
+> são específicas do &dolphin;.</para
+></warning>
+</sect3>
+
+<sect3 id="preferences-dialog-interface-panels">
+<title
+>Aba Painéis</title>
+<para
+>Nesta aba, você pode configurar o painel de <link linkend="information-panel"
+><guilabel
+>Informações</guilabel
+></link
+>: se ele exibe prévias, reproduz arquivos de mídia automaticamente, mostra o item sobre o qual o cursor do mouse está posicionado, e se as datas são exibidas em formato longo ou condensado. Você também pode limitar o painel <link linkend="folders-panel"
+><guilabel
+>Pastas</guilabel
+></link
+> à pasta pessoal (home) enquanto estiver dentro dela. </para>
+<para
+>Essas configurações também estão disponíveis no menu de contexto de cada painel. </para>
+</sect3>
+
+<sect3 id="preferences-dialog-interface-bars">
+<title
+>Aba Barras de localização e status</title>
+
+<itemizedlist>
+
+<listitem
+><para
+>A opção <guilabel
+>Barra de status</guilabel
+> controla a aparência da barra de status. A barra de status <guilabel
+>Pequena</guilabel
+>, que é a padrão, é exibida na parte inferior esquerda da visualização. A barra de status de <guilabel
+>Largura total</guilabel
+> estende-se por toda a largura da visualização, e a opção <guilabel
+>Mostrar barra de zoom</guilabel
+> adiciona um controle deslizante a ela para alterar o tamanho dos ícones. A barra de status também pode ser <guilabel
+>Desabilitada</guilabel
+>. </para
+></listitem>
+
+<listitem
+><para
+><guilabel
+>Tornar a barra de localização editável</guilabel
+> controla se a barra de localização ficará no modo de edição ao iniciar. Caso contrário, será utilizado o modo de navegação da barra de localização. Consulte a <link linkend="location-bar"
+>seção sobre a barra de localização</link
+> para aprender mais sobre os dois modos. </para
+></listitem>
+
+<listitem
+><para
+>Se a opção <guilabel
+>Mostrar o caminho completo na barra de localização</guilabel
+> estiver selecionada, o caminho completo será exibido no modo de navegação da barra de localização. Caso contrário, uma versão reduzida do caminho será exibida, se ele iniciar com o caminho de um dos itens do painel <guilabel
+>Locais</guilabel
+>. </para
+></listitem>
+
+</itemizedlist>
+
+</sect3>
+
+</sect2>
+
+<sect2 id="preferences-dialog-view">
+<title
+>Exibir</title>
+
+<para
+>Este grupo contém configurações que controlam o comportamento da exibição do &dolphin;. O grupo está subdividido em cinco subgrupos, que podem ser acessados ​​por meio da barra de abas na parte superior. As abas <guilabel
+>Ícones</guilabel
+>, <guilabel
+>Compacto</guilabel
+> e <guilabel
+>Detalhes</guilabel
+> contêm as configurações dos três modos de exibição. <screenshot>
+<screeninfo
+>Captura de tela das configurações de exibição na janela de preferências do &dolphin;</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="preferences-view-general.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Configurações de exibição.</phrase>
+</textobject>
+<caption
+><para
+>Configurações de exibição na janela de preferências do &dolphin;.</para
+></caption>
+</mediaobject>
+</screenshot>
+
+</para>
+
+<sect3 id="preferences-dialog-view-general">
+<title
+>Aba Geral</title>
+
+<itemizedlist>
+
+<listitem
+><para
+>A opção <guilabel
+>Estilo de exibição</guilabel
+> controla se o mesmo <link linkend="view-properties"
+>estilo de exibição</link
+> é utilizado para todas as pastas (<guilabel
+>Usar estilo de exibição comum para todas as pastas</guilabel
+>, a opção padrão) ou se cada pasta memoriza seu próprio estilo de exibição (<guilabel
+>Memorizar o estilo de exibição de cada pasta</guilabel
+>). Alguns tipos de exibição especiais, como resultados de pesquisa, arquivos recentes ou a lixeira, utilizam sempre seu próprio estilo de exibição. </para
+></listitem>
+
+<listitem
+><para
+>Se a opção <guilabel
+>Usar modo de exibição em ícones para locais que mostram arquivos de mídia</guilabel
+> estiver ativada, as pastas que contêm, em sua maioria, imagens ou vídeos serão exibidas no modo de exibição <guilabel
+>Ícones</guilabel
+>. </para
+></listitem>
+
+<listitem
+><para
+>Arquivos compactados (por exemplo, formato .zip ou .tar) serão abertos dentro do &dolphin;, e não em um aplicativo externo, caso a opção <guilabel
+>Navegar pelos arquivos compactados como pastas</guilabel
+> esteja ativada. </para
+></listitem>
+
+<listitem
+><para
+>Se a opção <guilabel
+>Abrir as pastas durante as operações de arrastar</guilabel
+> estiver assinalada, arrastar um item com o mouse sobre uma pasta e aguardar alguns segundos irá abrir essa pasta. Isso facilita a cópia ou movimentação de itens para pastas que estejam alguns níveis abaixo na hierarquia de pastas. </para
+></listitem>
+
+<listitem
+><para
+>Ao passar o ponteiro do mouse sobre um arquivo ou pasta, uma pequena janela com informações relevantes será apresentada, caso a opção <guilabel
+>Mostrar informações do item ao passar o ponteiro do mouse</guilabel
+> estiver assinalada. </para
+></listitem>
+
+<listitem
+><para
+>A opção <guilabel
+>Mostrar marcador de seleção</guilabel
+> apresenta um pequeno botão <guibutton
+>+</guibutton
+> ou <guibutton
+>-</guibutton
+> acima do ícone de um item, caso o ponteiro do mouse passe sobre esse item. Esses botões poderão ser usados para marcar ou desmarcar o item. </para
+></listitem>
+
+<listitem
+><para
+>Ative <guilabel
+>Renomear itens individuais de forma integrada</guilabel
+> para renomear um item diretamente na exibição, caso apenas um item esteja selecionado. Se esta opção estiver desativada ou se vários itens estiverem selecionados, uma janela de diálogo será exibida para a renomeação. </para
+></listitem>
+
+<listitem
+><para
+>Se a opção <guilabel
+>Também ocultar arquivos de backup ao ocultar arquivos ocultos</guilabel
+> estiver ativada, os arquivos de backup (&eg; arquivos cujos nomes terminam em <literal
+>~</literal
+>) serão ocultados juntamente com os arquivos ocultos. </para
+></listitem>
+
+<listitem
+><para
+><guilabel
+>Clique duplo aciona</guilabel
+> define a ação que é executada ao clicar duas vezes no fundo vazio da exibição; &eg; <guilabel
+>Selecionar tudo</guilabel
+>, <guilabel
+>Nada</guilabel
+> ou um <guilabel
+>Comando personalizado</guilabel
+>. </para
+></listitem>
+
+</itemizedlist>
+
+<para
+>A opção de abrir itens com um clique simples ou duplo do mouse é uma configuração que se aplica a todo o sistema e pode ser alterada por meio da opção <guilabel
+>Um clique em arquivos ou pastas</guilabel
+>, nas &systemsettings;, dentro do módulo <menuchoice
+><guimenu
+>Espaço de trabalho</guimenu
+><guimenuitem
+>Comportamento geral</guimenuitem
+></menuchoice
+>. </para>
+
+</sect3>
+
+<sect3 id="preferences-dialog-view-content-display">
+<title
+>Aba Exibição de conteúdo</title>
+
+<itemizedlist>
+
+<listitem
+><para
+>O <guilabel
+>Modo de ordenação</guilabel
+> controla como os itens são organizados na exibição. Se <guilabel
+>Natural</guilabel
+> estiver selecionado, a ordem de classificação de três arquivos de exemplo será: <orderedlist
+> <listitem
+><para
+>Arquivo1,</para
+></listitem
+> <listitem
+><para
+>Arquivo2,</para
+></listitem
+> <listitem
+><para
+>Arquivo10.</para
+></listitem
+> </orderedlist
+> Se <guilabel
+>Alfabética, sem distinção entre maiúsculas e minúsculas</guilabel
+> ou <guilabel
+>Alfabética, com distinção entre maiúsculas e minúsculas</guilabel
+> estiver selecionado, será utilizada a ordenação alfabética padrão, o que resulta na seguinte ordem: <orderedlist>
+<listitem
+><para
+>Arquivo1;</para
+></listitem>
+<listitem
+><para
+>Arquivo10;</para
+></listitem>
+<listitem
+><para
+>Arquivo2.</para
+></listitem>
+</orderedlist>
+</para
+></listitem>
+
+<listitem
+><para
+><guilabel
+>Tamanho da pasta</guilabel
+> permite definir a propriedade a ser usada para classificar pastas por tamanho. É possível classificar pastas pelo número de itens, escolhendo <guilabel
+>Mostrar número de itens</guilabel
+>, ou pelo tamanho do conteúdo, escolhendo <guilabel
+>Mostrar tamanho do conteúdo</guilabel
+>. O nível de recursão pode ser limitado, o que pode ser útil para restringir iterações desnecessárias em estruturas de pastas complexas ou em sistemas de arquivos lentos. Também é possível desativar a exibição do tamanho da pasta, escolhendo <guilabel
+>Não mostrar tamanho</guilabel
+> (o que pode melhorar o desempenho em casos raros, porém afeta outros recursos, como a classificação). </para
+></listitem>
+
+<listitem
+><para
+>A opção <guilabel
+>Estilo de data</guilabel
+> pode ser usada para configurar o modo de exibição de datas no &dolphin;. É possível escolher entre <guilabel
+>Relativo</guilabel
+> (&eg;, <quote
+>Ontem, 15:00</quote
+>) ou <guilabel
+>Absoluto</guilabel
+> (&eg;, <quote
+>2020-12-23 15:00</quote
+>). </para
+></listitem>
+
+<listitem
+><para
+>A opção <guilabel
+>Estilo de permissões</guilabel
+> controla como as permissões são exibidas: <guilabel
+>Simbólico</guilabel
+> (&eg; <quote
+>drwxr-xr-x</quote
+>), <guilabel
+>Numérico (octal)</guilabel
+> (&eg; <quote
+>755</quote
+>) ou <guilabel
+>Combinado</guilabel
+> (&eg; <quote
+>drwxr-xr-x (755)</quote
+>). </para
+></listitem>
+
+<listitem
+><para
+>A opção <guilabel
+>Nomes longos de arquivos</guilabel
+> controla se nomes longos de arquivos são encurtados no meio ou no final. </para
+></listitem>
+
+</itemizedlist>
+
+</sect3>
+
+<sect3 id="preferences-dialog-view-common">
+<title
+>Opções comuns a todos os modos de exibição</title>
+
+<para
+>As abas <guilabel
+>Ícones</guilabel
+>, <guilabel
+>Compacto</guilabel
+> e<guilabel
+>Detalhes</guilabel
+> possuem algumas configurações em comum: </para>
+<itemizedlist>
+
+<listitem
+><para
+>Controles deslizantes que definem o tamanho dos ícones. O <guilabel
+>Tamanho padrão dos ícones</guilabel
+> ou o <guilabel
+>Tamanho dos ícones de prévias</guilabel
+> é utilizado, respectivamente, quando as prévias estão desativadas ou ativadas. Observe que o tamanho dos ícones pode ser facilmente alterado por meio dos botões de <guilabel
+>Zoom</guilabel
+> no menu <guibutton
+>Configurações de exibição</guibutton
+>, ou pelo controle deslizante de zoom na barra de status, caso a opção correspondente esteja ativada na aba <guilabel
+>Barras de localização e status</guilabel
+>, dentro das configurações de <guilabel
+>Interface</guilabel
+> <link linkend="preferences-dialog-interface-bars"
+>(consulte aqui)</link
+>. </para
+></listitem>
+
+<listitem
+><para
+>Uma opção para a <guilabel
+>Fonte da legenda</guilabel
+> usada no modo de exibição: pode ser selecionada a fonte do sistema ou uma personalizada. </para
+></listitem>
+
+</itemizedlist>
+<para
+>As outras opções que se aplicam exclusivamente a cada um dos modos de exibição são apresentadas a seguir. </para>
+
+</sect3>
+
+<sect3 id="preferences-dialog-view-icons">
+<title
+>Aba Ícones</title>
+<para>
+<itemizedlist>
+<listitem
+><para
+><guilabel
+>Largura da legenda</guilabel
+> - controla a largura mínima que está reservada para o texto de um item de arquivo. </para
+></listitem>
+<listitem
+><para
+><guilabel
+>Máximo de linhas</guilabel
+> - corresponde ao número máximo de linhas de texto abaixo do ícone. </para
+></listitem>
+<listitem
+><para
+>Se o espaçamento <guilabel
+>Compacto</guilabel
+> estiver ativado, os itens são posicionados mais próximos uns dos outros, de modo que um número maior deles caiba em uma mesma linha. </para
+></listitem>
+</itemizedlist>
+</para>
+</sect3>
+
+<sect3 id="preferences-dialog-view-compact">
+<title
+>Aba Compacto</title>
+<para>
+<itemizedlist>
+<listitem
+><para
+><guilabel
+>Largura máxima</guilabel
+> - controla a largura máxima reservada para o texto de um item de arquivo. </para
+></listitem>
+</itemizedlist>
+</para>
+</sect3>
+
+<sect3 id="preferences-dialog-view-details">
+<title
+>Aba Detalhes</title>
+<para>
+<itemizedlist>
+<listitem
+><para
+>Pastas <guilabel
+>Expansíveis</guilabel
+> determina se as pastas que possuírem subpastas serão apresentadas em árvore, onde os subitens podem ser expandidos clicando com o &LMB; no ícone <guiicon
+>&gt;</guiicon
+> e fechados ao clicar no ícone <guiicon
+>v</guiicon
+>. </para
+></listitem>
+<listitem
+><para
+><guilabel
+>Abrir arquivos e pastas</guilabel
+> define se os itens são abertos <guilabel
+>Ao clicar em qualquer lugar na linha</guilabel
+> ou apenas <guilabel
+>Ao clicar no ícone ou nome</guilabel
+>. </para
+></listitem>
+</itemizedlist>
+</para>
+</sect3>
+
+</sect2>
+
+<sect2 id="preferences-dialog-context-menu">
+<title
+>Menu de contexto</title>
+
+<para
+>Este grupo oferece uma seleção de serviços e ações integradas do &dolphin; que podem ser exibidas no menu de contexto do &dolphin;, o qual aparece ao clicar em um arquivo ou pasta com o botão direito do mouse. Use o campo de pesquisa na parte superior para encontrar um item na lista. </para>
+
+<screenshot>
+<screeninfo
+>Captura de tela das configurações do menu de contexto na janela de preferências do &dolphin;</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="preferences-context-menu.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Configurações do menu de contexto.</phrase>
+</textobject>
+<caption
+><para
+>Configurações do menu de contexto na janela de preferências do &dolphin;.</para
+></caption>
+</mediaobject>
+</screenshot>
+
+<para
+>Usando o botão <guibutton
+>Baixar serviços...</guibutton
+>, você poderá obter serviços adicionais para o menu de contexto. </para>
+<para
+>Se tiver instalado os plugins do &dolphin; para o <guilabel
+>Bazaar</guilabel
+>, <guilabel
+>Mercurial</guilabel
+>, <guilabel
+>Git</guilabel
+> ou <guilabel
+>Subversion</guilabel
+> do pacote dolphin-plugins, esses serviços também serão exibidos na lista. Se estes plugins forem ativados e você inserir uma pasta que esteja sob controle de versões, o estado da versão (modificada localmente, atualizada, &etc;) será indicado através de ícones e alguns itens adicionais serão adicionados ao menu de contexto, como o enviar, atualizar, adicionar, remover, &etc; </para>
+<para
+>Na lista, você também pode escolher se os comandos <guimenuitem
+>Excluir</guimenuitem
+>, <guimenuitem
+>Copiar para</guimenuitem
+>, <guimenuitem
+>Mover para</guimenuitem
+>, <guimenuitem
+>Adicionar aos locais</guimenuitem
+>, <guimenuitem
+>Ordenar por</guimenuitem
+>, <guimenuitem
+>Alterar modo de exibição</guimenuitem
+>, <guimenuitem
+>Abrir em uma nova aba</guimenuitem
+>, <guimenuitem
+>Abrir em uma nova janela</guimenuitem
+>, <guimenuitem
+>Abrir em exibição dividida</guimenuitem
+>, <guimenuitem
+>Copiar local</guimenuitem
+>, <guimenuitem
+>Duplicar aqui</guimenuitem
+>, <guimenuitem
+>Abrir terminal aqui</guimenuitem
+>, <guimenuitem
+>Copiar para a outra exibição</guimenuitem
+> e <guimenuitem
+>Mover para outra exibição</guimenuitem
+> serão exibidos no menu de contexto. </para>
+<para
+>O &dolphin; deverá ser reiniciado para ativar as algumas das alterações nesta configuração. </para>
+
+</sect2>
+
+<sect2 id="preferences-dialog-trash">
+<title
+>Lixeira</title>
+
+<para
+>Este grupo contém opções que controlam o comportamento da Lixeira. <screenshot>
+<screeninfo
+>Imagem das configurações da página Lixeira, na caixa de diálogo de preferências do &dolphin;</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="preferences-trash.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Configurações da Lixeira.</phrase>
+</textobject>
+<caption
+><para
+>Configurações da página Lixeira na caixa de diálogo Preferências do &dolphin;.</para
+></caption>
+</mediaobject>
+</screenshot>
+
+<itemizedlist>
+
+<listitem
+><para
+>Os arquivos anteriores a um determinado número de dias poderão ser excluídos automaticamente. </para
+></listitem>
+
+<listitem
+><para
+>O tamanho da Lixeira poderá ser limitado a uma determinada porcentagem do tamanho do disco. Se esse limite for atingido, poderá ser emitido um aviso ou então poderão ser excluídos automaticamente os arquivos maiores ou mais antigos. </para
+></listitem>
+
+</itemizedlist>
+
+</para>
+
+</sect2>
+
+<sect2 id="preferences-user-feedback">
+<title
+>Feedback do usuário</title>
+
+<para
+>Este grupo contém configurações que controlam suas informações de contribuição sobre o uso do &dolphin; para seus desenvolvedores. <screenshot>
+<screeninfo
+>Captura de tela das configurações de feedback do usuário na caixa de diálogo de preferências do &dolphin;</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="preferences-user-feedback.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Configurações de feedback do usuário.</phrase>
+</textobject>
+<caption
+><para
+>Configurações de feedback do usuário na caixa de diálogo Preferências do &dolphin;.</para
+></caption>
+</mediaobject>
+</screenshot>
+
+<itemizedlist>
+
+<listitem
+><para
+>Você pode contribuir com algum feedback sobre o &dolphin; se você desejar. Use os controles deslizantes para configurar seu nível de participação. </para
+></listitem>
+
+</itemizedlist>
+
+</para>
+
+</sect2>
+
+</sect1>
+<!-- begin copy to konqueror filemanager.docbook -->
+<sect1 id="view-properties">
+<title
+>Estilo de exibição das pastas</title>
+
+<para
+>As configurações a seguir controlam como o conteúdo de uma pasta é exibido na exibição do &dolphin;. Por padrão, elas são compartilhadas por todas as pastas, mas também podem ser definidas individualmente para cada pasta, caso essa opção esteja ativada na aba <guilabel
+>Geral</guilabel
+> das configurações de <guilabel
+>Exibir</guilabel
+> <link linkend="preferences-dialog-view-general"
+>(consulte aqui)</link
+>: </para>
+<itemizedlist>
+
+<listitem
+><para
+>O modo de exibição (Ícones, Compacto, Detalhes) </para
+></listitem>
+
+<listitem
+><para
+>A ordenação dos itens, que é definida pelo sentido da ordenação (crescente, decrescente) e pelo atributo (como o nome, tamanho,...) pelo qual são ordenados </para
+></listitem>
+
+<listitem
+><para
+>Ordenação de pastas e arquivos &ndash; as pastas são exibidas primeiro ou não? Os arquivos ocultos são exibidos por último ou não? </para
+></listitem>
+
+<listitem
+><para
+>Prévias &ndash; são apresentadas em vez dos ícones (com base nas opções escolhidas na aba <link linkend="preferences-dialog-interface-previews"
+><guilabel
+>Prévias</guilabel
+> das configurações da interface do &dolphin;</link
+>) ou não? </para
+></listitem>
+
+<listitem
+><para
+>Os itens são exibidos em grupos nas exibições e por qual atributo eles são agrupados? </para
+></listitem>
+
+<listitem
+><para
+>Os arquivos ocultos são exibidos? </para
+></listitem>
+
+<listitem
+><para
+>Quais informações adicionais (além do nome) são apresentadas nos modos de exibição Ícones ou Detalhes? </para
+></listitem>
+
+</itemizedlist>
+<para
+>O estilo de exibição da visualização pode ser configurado no menu <guimenu
+>Exibir</guimenu
+> ou por meio do botão <guibutton
+>Configurações de exibição</guibutton
+> na barra de ferramentas. </para>
+
+<sect2 id="view-properties-dialog">
+<title
+>Caixa de diálogo de estilos de exibição.</title>
+
+<para>
+
+<screenshot>
+<screeninfo
+>Imagem da caixa de diálogo de estilos de exibição</screeninfo>
+<mediaobject>
+<imageobject>
+<imagedata fileref="view-display-style.png" format="PNG"/>
+</imageobject>
+<textobject>
+<phrase
+>Caixa de diálogo de estilos de exibição.</phrase>
+</textobject>
+<caption
+><para
+>Caixa de diálogo de estilos de exibição.</para
+></caption>
+</mediaobject>
+</screenshot
+>A janela <guilabel
+>Estilo de exibição</guilabel
+>, que é aberta por meio de <menuchoice
+><guimenu
+>Exibir</guimenu
+><guimenuitem
+>Ajustar o estilo de exibição...</guimenuitem
+></menuchoice
+>, pode ser usada para modificar, de uma só vez, todas as configurações de estilo de exibição listadas acima. As informações exibidas para cada item podem ser selecionadas na seção <guilabel
+>Informações adicionais</guilabel
+>, localizada na parte inferior da janela. </para>
+
+<para
+>Se cada pasta memorizar seu próprio estilo de exibição (consulte a aba <guilabel
+>Geral</guilabel
+> nas configurações de <guilabel
+>Exibir</guilabel
+>), a janela também apresentará uma seção <guilabel
+>Aplicar a</guilabel
+>. As alterações serão aplicadas à pasta atual, à pasta atual incluindo todas as suas subpastas, ou até mesmo a todas as pastas, dependendo da opção escolhida nesta seção. Se a opção <guilabel
+>Usar como configurações de exibição padrão</guilabel
+> estiver ativada, as propriedades de exibição selecionadas também serão aplicadas a todas as pastas que ainda não possuam propriedades de exibição personalizadas. </para>
+
+</sect2>
+
+</sect1>
+<!-- end copy to konqueror filemanager.docbook -->
+</chapter>
+
+<chapter id="command-reference">
+<title
+>Referência de comandos</title>
+<para
+>Por padrão, a barra de menus não é exibida. Todas as ações descritas aqui podem ser acessadas por meio de botões na barra de ferramentas ou por itens no menu do botão <guibutton
+>Abrir menu</guibutton
+> (representado por três linhas horizontais na extremidade direita da <link linkend="toolbar"
+>barra de ferramentas</link
+>, ou acessível pressionando <keycap
+>F10</keycap
+>).</para>
+
+<sect1 id="commands-menubar">
+<title
+>Barra de menus da janela principal do &dolphin;</title>
+
+<sect2>
+<title
+>Menu Arquivo</title>
+<para>
+<variablelist>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Arquivo</guimenu
+> <guisubmenu
+>Criar novo</guisubmenu
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Cria um novo objeto na pasta atual (como uma pasta ou um arquivo de texto).</action
+></para>
+<para
+>Você pode encontrar uma explicação sobre todos os objetos disponíveis no Manual do &konqueror;, no capítulo <ulink url="help:/konqueror/making.html"
+>Criar novo</ulink
+>.</para>
+<note>
+    <para
+>É possível criar seus próprios itens para o submenu <guisubmenu
+>Criar novo</guisubmenu
+>. Utilize arquivos do <ulink url="https://invent.kde.org/frameworks/kio/-/tree/master/src/new_file_templates"
+>repositório de código-fonte do KIO</ulink
+> como referência e coloque o arquivo <filename role="extension"
+>.desktop</filename
+> resultante na pasta <filename role="directory"
+>.local/share/templates</filename
+>, dentro do seu diretório pessoal; em seguida, reinicie o &dolphin;. </para>
+</note>
+</listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>N</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Nova janela</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Abre uma nova janela do &dolphin;.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>T</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Nova aba</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Abre uma nova aba.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>W</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Fechar aba</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Fecha a aba atual.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;&Shift;<keycap
+>T</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Reabrir a aba</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Reabre a última aba fechada.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Adicionar aos locais</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Adiciona a pasta atual ao <link linkend="places-panel"
+>painel <guilabel
+>Locais</guilabel
+></link
+>.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+><keycap
+>F2</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Renomear...</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Renomeia o item selecionado, de forma integrada. Se mais de um item estiver selecionado, abre a <link linkend="batch-rename"
+>caixa de diálogo para renomear em lote</link
+>.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>D</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Duplicar aqui</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Cria duplicatas dos itens selecionados anexando <replaceable
+> cópia</replaceable
+> ao final de seus nomes.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+><keycap
+>Del</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Mover para a Lixeira</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Envia os itens selecionados para a Lixeira.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Shift;<keycap
+>Del</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Excluir</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Exclui permanentemente os itens que estiverem selecionados. Como os itens não serão enviados para a Lixeira, não poderão ser recuperados.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Exibir destino</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+>Esta ação destaca o destino do link selecionado no gerenciador de arquivos. </para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Alt;<keycap
+>Return</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Propriedades</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Mostra a caixa de diálogo de propriedades para os itens selecionados.</action
+></para
+></listitem>
+</varlistentry>
+<!--FIXME http://www.aelog.org/checksums-made-easy in fundamentals? -->
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>Q</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Arquivo</guimenu
+> <guimenuitem
+>Sair</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Fecha o &dolphin;.</action
+></para
+></listitem>
+</varlistentry>
+</variablelist>
+
+</para>
+</sect2>
+
+<sect2>
+<title
+>Menu Editar</title>
+<para>
+
+<variablelist>
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>Z</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Desfazer</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Desfaz a última ação executada pelo &dolphin;.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;&Shift;<keycap
+>Z</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Refazer</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Refaz a última ação que foi desfeita.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>X</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Recortar</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Recorta os itens que estiverem selecionados.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>C</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Copiar</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Copia os itens que estiverem selecionados.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>C</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Copiar localização</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Copia o caminho do(s) item(ns) selecionado(s) para a área de transferência.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+> <shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>V</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Colar da área detransferência...</guimenuitem
+></menuchoice
+> ou <menuchoice
+><guimenu
+>Editar</guimenu
+><guimenuitem
+>Colar um arquivo</guimenuitem
+></menuchoice
+> ou<menuchoice
+><guimenu
+>Editar</guimenu
+><guimenuitem
+>Colar uma pasta</guimenuitem
+></menuchoice
+> ou <menuchoice
+><guimenu
+>Editar</guimenu
+><guimenuitem
+>Colar x itens</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Cola os itens copiados/recortados para a pasta atual. Se a área de transferência não tiver nenhum arquivo ou pasta, o seu conteúdo (se for texto ou dados de uma imagem, por exemplo) será colado como um novo arquivo. O nome deste arquivo deve ser informado em uma caixa de diálogo. </action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>I</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Filtrar..</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Abre a <link linkend="filter-files"
+>barra de filtro</link
+> e move o foco do teclado para ela.</action
+> Você também pode usar o atalho alternativo <keycap
+>/</keycap
+> para esta ação.</para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>F</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Pesquisar...</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Abre a <link linkend="finding-searching-in-file"
+>barra de pesquisa</link
+>. Digite o termo a pesquisar no campo de texto e selecione para procurar pelo nome do arquivo ou no seu conteúdo, a partir da pasta atual ou em todos os lugares.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycap
+>Espaço</keycap
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Selecionar arquivos e pastas</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Ativa ou desativa o <link linkend="selection-mouse"
+>modo de seleção</link
+>.</action>
+</para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Shift;<keycap
+>F5</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Copiar para outra exibição</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Copia o(s) item(ns) atualmente selecionado(s) da visualização dividida ativa para a visualização dividida inativa.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Shift;<keycap
+>F6</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Mover para outra exibição</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Move os itens atualmente selecionados da visualização dividida ativa para a visualização dividida inativa. Está desativado se o usuário atual não tiver permissão de gravação nos itens selecionados.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>A</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Selecionar tudo</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Seleciona todos os arquivos e pastas da pasta atual.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;&Shift;<keycap
+>A</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Editar</guimenu
+> <guimenuitem
+>Inverter seleção</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Seleciona todos os itens não selecionados e cancela a seleção de todos os itens selecionados na pasta atual. </action
+></para
+></listitem>
+</varlistentry>
+</variablelist>
+</para>
+</sect2>
+
+<sect2>
+<title
+>Menu Exibir</title>
+<para>
+
+<variablelist>
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>+</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Ampliar</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Aumenta o tamanho dos ícones na área de exibição.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>0</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Redefinir nível de zoom</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Redefine o tamanho dos ícones na área de exibição para o padrão.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>-</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Reduzir</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Diminui o tamanho dos ícones na área de exibição.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Exibir</guimenu
+> <guisubmenu
+>Ordenar por</guisubmenu
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Indica se os itens são ordenados</action
+> por <guimenuitem
+>Nome</guimenuitem
+> ou outro critério descrito em <link linkend="dolphin-view-information"
+>Informações na área de exibição</link
+>.</para>
+<para
+>Os dois itens abaixo dos critérios definem a ordem de classificação. Seus nomes variam de acordo com o critério selecionado; por exemplo, <guimenuitem
+>A-Z</guimenuitem
+> e <guimenuitem
+>Z-A</guimenuitem
+> para <guimenuitem
+>Nome</guimenuitem
+>, ou <guimenuitem
+>Do menor para o maior</guimenuitem
+> e <guimenuitem
+>Do maior para o menor</guimenuitem
+> para <guimenuitem
+>Tamanho</guimenuitem
+>. A opção <guimenuitem
+>Primeiro as pastas </guimenuitem
+> coloca as pastas antes dos arquivos. A opção <guimenuitem
+>Arquivos ocultos por último</guimenuitem
+> coloca os arquivos ocultos após os demais itens. </para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Exibir</guimenu
+> <guisubmenu
+>Agrupar por</guisubmenu
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Exibe</action
+> o conteúdo da pasta atual agrupado de acordo com o critério selecionado. <guimenuitem
+>Nenhum</guimenuitem
+> desativa o agrupamento, e <guimenuitem
+>Igual à ordenação</guimenuitem
+> agrupa os itens pelo critério selecionado em <guisubmenu
+>Ordenar por</guisubmenu
+>. </para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Exibir</guimenu
+> <guisubmenu
+>Alterar modo de exibição</guisubmenu
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Altera o modo de exibição para <guimenuitem
+>Ícones</guimenuitem
+> (<keycombo action="simul"
+>&Ctrl;<keycap
+>1</keycap
+></keycombo
+>), <guimenuitem
+>Compacto</guimenuitem
+> (<keycombo action="simul"
+>&Ctrl;<keycap
+>2</keycap
+></keycombo
+>) ou <guimenuitem
+>Detalhes</guimenuitem
+> (<keycombo action="simul"
+>&Ctrl;<keycap
+>3</keycap
+></keycombo
+>).</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Exibir</guimenu
+> <guisubmenu
+>Mostrar informações adicionais</guisubmenu
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Mostra informações adicionais</action
+> como descrito em <link linkend="dolphin-view-information"
+>Informações na área de exibição</link
+>. </para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycap
+>F12</keycap
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Mostrar prévias</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Mostra uma prévia simbólica do conteúdo do arquivo</action
+> nos diferentes modos de exibição.</para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Alt;<keycap
+>.</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Mostrar arquivos ocultos</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Exibe todos os arquivos e subpastas ocultos na pasta atual. </action
+>Há um atalho alternativo <keycombo action="simul"
+>&Ctrl;<keycap
+>H</keycap
+></keycombo
+> para esta ação.</para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Agir como administrador</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Alterna a exibição atual para operar com privilégios de administrador </action
+>, permitindo que arquivos e pastas pertencentes a outros usuários ou ao sistema sejam modificados. Um aviso sobre os riscos é exibido previamente. Esta opção só está disponível se o <application
+>kio-admin</application
+> estiver instalado. </para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Restaurar para os padrões</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Restaura o <link linkend="view-properties"
+>estilo de exibição</link
+> da pasta atual para os valores padrão.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Ajustar os estilos de exibição...</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Abre a <link linkend="view-properties-dialog"
+>caixa de diálogo de estilos de exibição</link
+>.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycap
+>F3</keycap
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Dividir</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Ativa e desativa o modo de exibição dividida.</action
+> Enquanto a exibição estiver dividida, este item é identificado como <guimenuitem
+>Fechar exibição à esquerda</guimenuitem
+> ou <guimenuitem
+>Fechar exibição à direita</guimenuitem
+>.</para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;&Shift;<keycap
+>F3</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Exibição dividida para abas</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Move as duas exibições da exibição dividida para abas separadas.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Shift;<keycap
+>F3</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Destacar</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Se a exibição tiver sido dividida, move a exibição em foco para uma nova janela.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>F3</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Focar outra exibição</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Move o foco do teclado para a outra exibição da exibição dividida.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>S</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Stash</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Abre a pasta virtual de armazenamento (stash) em uma exibição dividida.</action
+> Este item só está disponível se o serviço de armazenamento (stash) estiver em execução.</para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycap
+>F5</keycap
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Recarregar</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Recarrega a pasta atual.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Exibir</guimenu
+> <guimenuitem
+>Parar</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Interrompe o carregamento/leitura do conteúdo da pasta atual.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Exibir</guimenu
+> <guisubmenu
+>Mostrar painéis</guisubmenu
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Ativa ou desativa</action
+> os diferentes <link linkend="panels"
+>painéis</link
+>: <guimenuitem
+>Locais</guimenuitem
+> (<keycap
+>F9</keycap
+>), <guimenuitem
+>Informações</guimenuitem
+> (<keycap
+>F11</keycap
+>), <guimenuitem
+>Pastas</guimenuitem
+> (<keycap
+>F7</keycap
+>), <guimenuitem
+>Terminal</guimenuitem
+> (<keycap
+>F4</keycap
+>). Com a opção <guimenuitem
+>Bloquear painéis</guimenuitem
+>, o cabeçalho do painel, com o seu título e dois botões, ficará oculto para poupar espaço e os painéis ficarão fixos. Com a opção <guimenuitem
+>Desbloquear painéis</guimenuitem
+>, o cabeçalho ficará visível e o painel poderá ser movido para a esquerda, para a direita ou mesmo para fora da janela principal. </para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycap
+>F6</keycap
+></shortcut
+> <guimenu
+>Exibir</guimenu
+> <guisubmenu
+>Barra de localização</guisubmenu
+><guimenuitem
+>Localização editável</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Alterna entre os dois modos da barra de localização: <link linkend="location-bar-bread-crumb"
+>modo de navegação</link
+> e <link linkend="location-bar-editable"
+>modo de edição</link
+>. </action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;<keycap
+>L</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Exibir</guimenu
+> <guisubmenu
+>Barra de localização</guisubmenu
+><guimenuitem
+>Substituir localização</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Alterna a barra de localização para o <link linkend="location-bar-editable"
+>modo editável</link
+>, se necessário, e seleciona o endereço de modo que ele possa ser substituído rapidamente.</action
+> Existe um atalho alternativo, <keycombo action="simul"
+>&Alt;<keycap
+>D</keycap
+></keycombo
+>, para esta ação.</para
+></listitem>
+</varlistentry>
+</variablelist>
+
+</para>
+</sect2>
+
+<sect2>
+<title
+>Menu Ir</title>
+<para>
+
+<variablelist>
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Alt;<keycap
+>Seta para cima</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Ir</guimenu
+> <guimenuitem
+>Acima</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Muda para a pasta acima da pasta atual.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Alt;<keycap
+>Seta à esquerda</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Ir</guimenu
+> <guimenuitem
+>Voltar</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Muda para a pasta anteriormente acessada.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Alt;<keycap
+>Seta à direita</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Ir</guimenu
+> <guimenuitem
+>Avançar</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Anula</action
+> uma ação <quote
+>Voltar</quote
+>.</para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Alt;<keycap
+>Home</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Ir</guimenu
+> <guimenuitem
+>Pasta Pessoal</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Muda para a pasta pessoal do usuário, como &eg;: /home/Pedro/.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Ir</guimenu
+> <guisubmenu
+>Favoritos</guisubmenu
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Exibe um menu que permite adicionar a pasta atual aos favoritos, bem como abrir ou editar seus favoritos.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Ir</guimenu
+> <guisubmenu
+>Abas fechadas recentemente</guisubmenu
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Mostra uma lista com as abas fechadas recentemente, de modo a reabertura.</action
+></para
+></listitem>
+</varlistentry>
+</variablelist>
+</para>
+</sect2>
+
+<sect2>
+<title
+>Menu Ferramentas</title>
+<para>
+
+<variablelist>
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Ctrl;&Shift;<keycap
+>F</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Ferramentas</guimenu
+> <guimenuitem
+>Abrir a ferramenta de pesquisa preferida</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Abre a ferramenta de pesquisa preferida na da pasta atual.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Shift;<keycap
+>F4</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Ferramentas</guimenu
+> <guimenuitem
+>Abrir o Terminal</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Abre um aplicativo de terminal, como o &konsole;, na pasta atual.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><shortcut
+> <keycombo action="simul"
+>&Shift;&Alt;<keycap
+>F4</keycap
+></keycombo
+> </shortcut
+> <guimenu
+>Ferramentas</guimenu
+> <guimenuitem
+>Abrir terminal aqui</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Abre um aplicativo de terminal na localização dos itens selecionados ou, caso nada esteja selecionado, na pasta atual.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Ferramentas</guimenu
+> <guisubmenu
+>Gerenciar uso de espaço no disco</guisubmenu
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Exibe estatísticas de uso de disco da pasta atual, do dispositivo atual ou de todos os dispositivos</action
+> por meio do <application
+>Filelight</application
+>. Se o <application
+>Filelight</application
+> não estiver instalado, o sistema oferece a opção de instalá-lo.</para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Ferramentas</guimenu
+> <guimenuitem
+>Comparar arquivos</guimenuitem
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Abre o &kompare; para comparar os arquivos ou pastas selecionados. Esta ação somente estará ativa se dois arquivos ou pastas estiverem selecionados.</action
+></para
+></listitem>
+</varlistentry>
+
+<varlistentry>
+<term
+><menuchoice
+><guimenu
+>Ferramentas</guimenu
+> <guisubmenu
+>Selecionar codificação de caracteres remota</guisubmenu
+> </menuchoice
+></term>
+<listitem
+><para
+><action
+>Permite-lhe escolher manualmente a codificação de caracteres usada por uma conexão remota.</action
+></para
+></listitem>
+</varlistentry>
+</variablelist>
+</para>
+</sect2>
+
+<sect2>
+<title
+>Menus Configurações e Ajuda</title
+> 
+<para
+>O &dolphin; possui os itens comuns do &kde; para os menus <guimenu
+>Configurações</guimenu
+> e <guimenu
+>Ajuda</guimenu
+>. Para obter mais informações, leia as seções sobre o <ulink url="help:/fundamentals/menus.html#menus-settings"
+>Menu Configurações</ulink
+> e o <ulink url="help:/fundamentals/menus.html#menus-help"
+>Menu Ajuda</ulink
+> dos Fundamentos do &kde;. </para>
+</sect2>
+
+</sect1>
+</chapter>
+
+<chapter id="misc-questions">
+<title
+>Questões diversas</title>
+
+<qandaset id="misclist">
+<qandaentry>
+<question>
+<para
+>O &dolphin; substituiu o &konqueror;?</para>
+</question>
+<answer>
+<para
+>O &dolphin; não pretende ser um concorrente do &konqueror;. O &konqueror; atua como um visualizador universal que consegue mostrar páginas em &HTML;, documentos de texto, pastas e tudo mais, enquanto o &dolphin; se foca apenas em ser um gerenciador de arquivos. Esta abordagem permite otimizar a interface do usuário para a tarefa de gerenciamento de arquivos. </para>
+</answer>
+</qandaentry>
+
+<qandaentry>
+<question>
+<para
+>Como posso me envolver no desenvolvimento do &dolphin;?</para>
+</question>
+<answer>
+<para
+>A forma mais simples de se envolver com o &dolphin; é efetuar a inscrição na lista de discussão de desenvolvedores <ulink url="https://mail.kde.org/mailman/listinfo/kfm-devel"
+>kfm-devel</ulink
+> e enviar um e-mail para a lista. No e-mail diga o que pode fazer, quanto tempo poder dedicar, &etc;, para que os desenvolvedores possam lhe dizer o que poderá fazer no projeto. Se quiser contribuir com a documentação, envie um e-mail para a lista de <ulink url="mailto:kde-doc-english@kde.org"
+>documentação do &kde;</ulink
+>. </para>
+</answer>
+</qandaentry>
+
+<qandaentry>
+<question>
+<para
+>Como posso enviar os meus relatórios de erros?</para>
+</question>
+<answer>
+<para
+>O canal oficial para envio de relatórios de erros é através do sistema de gerenciamento de erros do &kde;, que pode ser encontrado em <ulink url="https://bugs.kde.org"
+>https://bugs.kde.org</ulink
+>. </para>
+</answer>
+</qandaentry>
+
+<qandaentry>
+<question>
+<para
+>Como posso enviar solicitações de novas funcionalidades?</para>
+</question>
+<answer>
+<para
+>O canal oficial para envio de solicitações de novas funcionalidades é através do sistema de gerenciamento de erros do &kde;, que pode ser encontrado em <ulink url="https://bugs.kde.org"
+>https://bugs.kde.org</ulink
+>. </para>
+
+</answer>
+
+</qandaentry>
+</qandaset>
+</chapter>
+
+<chapter id="credits">
+
+<title
+>Créditos e Licença</title>
+
+<para
+>&dolphin; </para>
+<para
+>Direitos autorais do programa 2006&ndash;2014 de Peter Penz <email
+>peter.penz@gmx.at</email
+>, Frank Reininghaus <email
+>frank78ac@googlemail.com</email
+> e Emmanuel Pescosta <email
+>emmanuelpescosta099@gmail.com</email
+> </para>
+<para
+>Contribuições: <itemizedlist>
+<listitem
+><para
+>Cvetoslav Ludmiloff <email
+>ludmiloff@gmail.com</email
+></para
+></listitem>
+<listitem
+><para
+>Stefan Monov <email
+>logixoul@gmail.com</email
+></para
+></listitem>
+<listitem
+><para
+>Michael Austin <email
+>tuxedup@users.sourceforge.net</email
+></para
+></listitem>
+<listitem
+><para
+>&Orville.Bennett; &Orville.Bennett.mail;</para
+></listitem>
+<listitem
+><para
+>Yuma Kakei <email
+>yumasansansan@gmail.com</email
+></para
+></listitem>
+</itemizedlist>
+</para>
+
+<para
+>Direitos autorais da documentação 2005 Peter Penz <email
+>peter.penz@gmx.at</email
+> </para>
+<para
+>Direitos autorais da documentação 2006 &Orville.Bennett; &Orville.Bennett.mail; </para>
+<para
+>Direitos autorais da documentação 2006 Michael Austin <email
+>tuxedup@users.sourceforge.net</email
+> </para>
+<para
+>Direitos autorais da documentação 2009 Frank Reininghaus <email
+>frank78ac@googlemail.com</email
+> </para>
+<para
+>Direitos autorais da documentação 2026 Yuma Kakei <email
+>yumasansansan@gmail.com</email
+> </para>
+
+<para
+>Tradução:</para
+> <para
+>Marcus Gama <email
+>marcus.gama@kde.org</email
+></para
+> <para
+>André Marcelo Alvarenga <email
+>alvarenga@kde.org</email
+></para
+><para
+>Antonio Henrique L. Rodrigues<email
+>ahlr_2000@yahoo.com</email
+></para
+> &underFDL; &underGPL; </chapter>
+
+&documentation.index;
+</book>
+
+<!--
+Local Variables:
+mode: sgml
+sgml-minimize-attributes:nil
+sgml-general-insert-case:lower
+sgml-indent-step:0
+sgml-indent-data:nil
+End:
+
+vim:tabstop=2:shiftwidth=2:expandtab 
+-->

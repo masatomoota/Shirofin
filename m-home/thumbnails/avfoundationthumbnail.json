@@ -1,0 +1,14 @@
+{
+    "CacheThumbnail": true,
+    "HandleSequences": true,
+    "KPlugin": {
+        "MimeTypes": [
+            "video/mp4",
+            "video/quicktime",
+            "video/3gpp",
+            "video/3gpp2"
+        ],
+        "Name": "Video files (AVFoundation)",
+        "Name[ja]": "動画ファイル（AVFoundation）"
+    }
+}
