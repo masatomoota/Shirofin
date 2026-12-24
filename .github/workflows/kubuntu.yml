@@ -1,0 +1,51 @@
+name: Kubuntu source build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kubuntu-source-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build against Ubuntu 26.04's KDE packages and test in two locales
+        run: |
+          docker run --rm -i -v "$GITHUB_WORKSPACE:/src:ro" -w /src \
+            -e DEBIAN_FRONTEND=noninteractive ubuntu:26.04 bash -se <<'CONTAINER'
+          sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+          apt-get update
+          apt-get build-dep -y --no-install-recommends dolphin
+          apt-get install -y --no-install-recommends cmake ninja-build gettext dpkg-dev g++ \
+            locales xvfb xauth dbus-x11 kf6-breeze-icon-theme qt6-svg-plugins kio-extras kio6 fonts-dejavu-core
+          locale-gen en_US.UTF-8 ja_JP.UTF-8
+          runuser -u ubuntu -- bash -se <<'BUILD'
+          work=$(mktemp -d)
+          # ECM generates .clang-format and may configure hooks in a checkout.
+          cp -R /src "$work/src"
+          cd "$work/src"
+          chmod -R u+w .
+          JOBS=2 ./m-home/kubuntu/build.sh "$work"
+          for lang in en_US.UTF-8 ja_JP.UTF-8; do
+            export LANG="$lang" LC_ALL="$lang" HOME="$work/$lang"
+            mkdir "$HOME"
+            xvfb-run -a dbus-run-session -- ctest --test-dir "$work/build" \
+              --output-on-failure --no-tests=error --timeout 180 \
+              -R '^(kfileitemmodeltest|viewpropertiestest)$'
+          done
+          BUILD
+          CONTAINER

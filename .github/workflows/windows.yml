@@ -1,0 +1,111 @@
+name: Windows source build
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/windows.yml
+      - BUILD-WINDOWS.md
+      - BUILD-WINDOWS.en.md
+      - CMakeLists.txt
+      - cmake/**
+      - po/**
+      - m-home/**
+      - .gitattributes
+      - src/**
+      - '!src/macos/**'
+      - '!src/tests/macquicklooktest.mm'
+
+concurrency:
+  group: windows-source-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-breeze
+            mingw-w64-ucrt-x86_64-breeze-icons
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-extra-cmake-modules
+            mingw-w64-ucrt-x86_64-ffmpeg
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-gettext-tools
+            mingw-w64-ucrt-x86_64-icoutils
+            mingw-w64-ucrt-x86_64-kbookmarks
+            mingw-w64-ucrt-x86_64-kcmutils
+            mingw-w64-ucrt-x86_64-kcodecs
+            mingw-w64-ucrt-x86_64-kcolorscheme
+            mingw-w64-ucrt-x86_64-kcompletion
+            mingw-w64-ucrt-x86_64-kconfig
+            mingw-w64-ucrt-x86_64-kcoreaddons
+            mingw-w64-ucrt-x86_64-kcrash
+            mingw-w64-ucrt-x86_64-kdbusaddons
+            mingw-w64-ucrt-x86_64-kfilemetadata
+            mingw-w64-ucrt-x86_64-kguiaddons
+            mingw-w64-ucrt-x86_64-ki18n
+            mingw-w64-ucrt-x86_64-kiconthemes
+            mingw-w64-ucrt-x86_64-kimageformats
+            mingw-w64-ucrt-x86_64-kio
+            mingw-w64-ucrt-x86_64-knewstuff
+            mingw-w64-ucrt-x86_64-knotifications
+            mingw-w64-ucrt-x86_64-kparts
+            mingw-w64-ucrt-x86_64-ktextwidgets
+            mingw-w64-ucrt-x86_64-kwidgetsaddons
+            mingw-w64-ucrt-x86_64-kwindowsystem
+            mingw-w64-ucrt-x86_64-libarchive
+            mingw-w64-ucrt-x86_64-libexif
+            mingw-w64-ucrt-x86_64-libheif
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-imageformats
+            mingw-w64-ucrt-x86_64-qt6-multimedia
+            mingw-w64-ucrt-x86_64-qt6-multimedia-ffmpeg
+            mingw-w64-ucrt-x86_64-qt6-pdf
+            mingw-w64-ucrt-x86_64-qt6-tools
+            mingw-w64-ucrt-x86_64-qt6-translations
+            mingw-w64-ucrt-x86_64-shared-mime-info
+            mingw-w64-ucrt-x86_64-solid
+            mingw-w64-ucrt-x86_64-syntax-highlighting
+
+      - name: Configure source
+        run: >-
+          cmake -S . -B build-win -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG"
+          -DCMAKE_INSTALL_PREFIX="$PWD/build-stage"
+          -DBUILD_TESTING=ON
+
+      - name: Build Dolphin and Windows regression tests
+        run: cmake --build build-win --target dolphin windowsprofiletest windowsheiftest windowsziptest --parallel 2
+
+      - name: Run Windows regression tests
+        run: |
+          mkdir -p build-win/bin/data/mime/packages
+          cp /ucrt64/share/mime/packages/*.xml build-win/bin/data/mime/packages/
+          export QT_PLUGIN_PATH="$(cygpath -m /ucrt64/share/qt6/plugins)"
+          export QT_QPA_PLATFORM=offscreen
+          export DBUS_SESSION_BUS_ADDRESS=disabled:
+          ctest --test-dir build-win --output-on-failure --no-tests=error --timeout 180 -R '^(windowsprofiletest|windowsheiftest|windowsziptest)$'

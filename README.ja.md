@@ -1,30 +1,42 @@
 <p align="center">
-  <img src="docs/images/shirofin.svg" width="100%" alt="Shirofin（シロフィン） — Mac用ファイルマネージャー">
+  <img src="docs/images/shirofin.svg" width="100%" alt="Shirofin（シロフィン）">
 </p>
 
-<p align="center">
-  <a href="README.md">English</a> · <strong>日本語</strong> &nbsp; / &nbsp;
-  <a href="BUILD-MAC.md">Macでビルド</a> · <a href="FORK-CHANGES.txt">Dolphinからの変更点</a> · <a href="m-home/macos/NOTICE.txt">クレジット</a>
-</p>
+<p align="center"><a href="README.md">English</a> · <strong>日本語</strong></p>
 
-**Shirofin（シロフィン）は、2つのフォルダーを左右に並べて使えるMac用ファイルマネージャーです。** 左には制作中のフォルダーを一覧で、右には絵はがきをサムネイルで。左右それぞれで、開く場所と表示方法を選べます。
+## Kubuntuでも、Windowsでも、Macでも。いつものファイラーを使えます
 
-![Macで動作するShirofin。左にはFinderタグで色分けした「海辺の図鑑」の一覧、右には16枚の絵はがきのプレビュー](docs/images/shirofin-ja.png)
+**Shirofin（シロフィン）** は、KDE Dolphinをベースにしたファイルマネージャーです。OSを行き来しても、左右の分割表示、タブ、フォルダーの移動をほぼ同じ画面と操作で使えます。
 
-### こんな使い方ができます
+<table>
+  <tr><th width="33%">Kubuntu</th><th width="33%">Windows</th><th width="33%">macOS</th></tr>
+  <tr>
+    <td><a href="docs/images/shirofin-kubuntu.png"><img src="docs/images/shirofin-kubuntu.png" width="100%" alt="Kubuntuで左右にフォルダーを並べたShirofinの画面"></a></td>
+    <td><a href="docs/images/shirofin-windows.png"><img src="docs/images/shirofin-windows.png" width="100%" alt="Windowsで左右にフォルダーを並べたShirofinの画面"></a></td>
+    <td><a href="docs/images/shirofin-ja.png"><img src="docs/images/shirofin-ja.png" width="100%" alt="macOSで左右にフォルダーを並べたShirofinの画面"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="BUILD-KUBUNTU.md">Kubuntuでビルド</a></td>
+    <td align="center"><a href="BUILD-WINDOWS.md">Windowsでビルド</a></td>
+    <td align="center"><a href="BUILD-MAC.md">macOSでビルド</a></td>
+  </tr>
+</table>
 
-- **整理しながら中身を確認する**　<kbd>F3</kbd> で画面を分割し、片方を詳細表示、もう片方をアイコン表示に。Mac上のファイルを選んで <kbd>スペース</kbd> を押すと、クイックルックで中身を確認できます。
-- **Finderの色を目印にする**　詳細表示では、ファイルやフォルダーに付けたタグの色が行全体に付きます。Finderのタグは書き換えません。
-- **NASとMacのフォルダーを並べる**　Finderで接続したSMB共有を、Mac上のフォルダーと並べて開けます。共有先の表示設定はMac側に保存します。
-- **動画をサムネイルで探す**　AppleのAVFoundationで読み込めるMP4やMOVに対応しています。MKVとWebMは対象外です。
+クリックすると拡大できます。いずれもサンプルを開いた実画面です。Kubuntu向けはUbuntu 26.04のKDEパッケージと仮想ディスプレイで撮影しました。Windowsでは撮影用の補助コードでウィンドウを整えて保存しました。
 
-### 自分のMacでビルドする
+### 2つのフォルダーを並べて作業する
 
-**[日本語のビルド手順](BUILD-MAC.md) &nbsp; · &nbsp; [English build guide](BUILD-MAC.en.md)**
+<kbd>F3</kbd> で画面を分割します。左でプロジェクトのフォルダーを詳細表示にし、右で絵はがきの画像をアイコン表示にしてみてください。右で画像を探している間も、左には整理先の一覧が残ります。左右で場所や表示方法を別々に選べます。
 
-このリポジトリには、macOS 15以降向けのソースコードとビルド手順を収録しています。Apple SiliconとIntelで環境を分け、それぞれのMacでビルドします。XcodeまたはCommand Line Tools、Homebrew、KDE Craftを使います。手順では依存ライブラリの版を指定し、最後にアプリの起動まで確認します。
+### ソースからビルドする
 
-完成するのはローカル署名の `Shirofin.app` です。ビルド済みアプリの配布と自動更新は行っていません。Craftがサービスを登録したり、既存のDolphinと設定を共有したりする場合があるため、初回のビルドと起動には別のmacOSユーザーをおすすめします。
+公開しているのはソースコードとビルド手順です。ビルド済みアプリの配布や自動更新はありません。既存のDolphinと設定を共有する場合があるため、初回の起動には別のユーザーアカウントをおすすめします。
+
+- **[Kubuntu 26.04](BUILD-KUBUNTU.md)**　KDE Plasmaで利用できます。システムのDolphinを置き換えずに、ビルド先から起動できます。
+- **[Windows](BUILD-WINDOWS.md)**　MSYS2のUCRT64環境を使います。エクスプローラーの右クリックメニューに対応しています。上の画像では、ビルド手順に含まれない追加のKIOプラグインで画像をプレビューしています。
+- **[macOS 15以降](BUILD-MAC.md)**　Apple SiliconとIntelの各Macでビルドします。詳細表示ではFinderタグの色が行全体に付きます。ローカルファイルを選び、スペースキーでクイックルックを開けます。
+
+テーマやアイコン、プレビューできる形式はOSとインストール済みのプラグインによって異なります。
 
 ### プロジェクトについて
 

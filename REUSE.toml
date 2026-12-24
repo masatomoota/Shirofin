@@ -64,14 +64,15 @@ SPDX-License-Identifier = "CC0-1.0"
 
 # Fork guides and original artwork.
 [[annotations]]
-path = ["README.md", "README.ja.md", "BUILD-MAC.en.md", "docs/images/shirofin.svg"]
+path = ["README.md", "README.ja.md", "BUILD-MAC.en.md", "BUILD-WINDOWS*.md", "BUILD-KUBUNTU*.md",
+        "docs/images/shirofin.svg", ".github/workflows/*.yml", "m-home/kubuntu/build.sh"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Shirofin contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
 
 # Screenshots of Dolphin with new demo files and illustrations.
 [[annotations]]
-path = ["docs/images/shirofin-en.png", "docs/images/shirofin-ja.png"]
+path = ["docs/images/shirofin-*.png"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = ["KDE Contributors", "2026 Shirofin contributors"]
 SPDX-License-Identifier = "GPL-2.0-or-later"

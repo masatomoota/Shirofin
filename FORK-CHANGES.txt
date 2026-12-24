@@ -1,19 +1,28 @@
 Shirofin changes relative to KDE Dolphin v26.12.0
 809b7b544e35e2dc7d28598eb46cd37616de1ec5
 A = added, D = deleted, M = modified, T = type changed. Dates are the last recorded change (commit date).
-The fork uses the Shirofin name and bundle identifier on macOS.
-Build instructions and screenshots are provided in English and Japanese.
+The fork uses the Shirofin name on Kubuntu, Windows and macOS and a distinct macOS bundle identifier.
+English and Japanese guides include sample screenshots for the three platforms.
 SOURCE_REVISION and this index are generated for this snapshot.
 
+A 2026-12-24 .github/workflows/kubuntu.yml
+A 2026-12-24 .github/workflows/windows.yml
+A 2026-12-24 BUILD-KUBUNTU.en.md
+A 2026-12-24 BUILD-KUBUNTU.md
 A 2026-12-24 BUILD-MAC.en.md
 A 2026-12-24 BUILD-MAC.md
-M 2026-12-21 CMakeLists.txt
+A 2026-12-24 BUILD-WINDOWS.en.md
+A 2026-12-24 BUILD-WINDOWS.md
+M 2026-12-24 CMakeLists.txt
 A 2026-12-24 README.ja.md
 M 2026-12-24 README.md
 M 2026-12-24 REUSE.toml
 A 2026-12-24 docs/images/shirofin-en.png
 A 2026-12-24 docs/images/shirofin-ja.png
+A 2026-12-24 docs/images/shirofin-kubuntu.png
+A 2026-12-24 docs/images/shirofin-windows.png
 A 2026-12-24 docs/images/shirofin.svg
+A 2026-12-24 m-home/kubuntu/build.sh
 A 2026-12-24 m-home/macos/NOTICE.txt
 A 2026-12-22 m-home/macos/file/CMakeLists.txt
 A 2026-12-22 m-home/macos/file/file_unix-macos.patch

@@ -210,15 +210,11 @@ int main(int argc, char **argv)
 
     KAboutData aboutData(
         QStringLiteral("dolphin"),
-#ifdef Q_OS_WIN
-        i18n("Dolphin") + QStringLiteral(" m-home"),
-        QStringLiteral(DOLPHIN_VERSION_STRING "-m-home.19"),
-#elif defined(Q_OS_MACOS)
         QStringLiteral("Shirofin"),
+#if defined(Q_OS_MACOS)
         QStringLiteral(DOLPHIN_VERSION_STRING "-shirofin.macos." M_HOME_MACOS_REVISION),
 #else
-        i18n("Dolphin"),
-        QStringLiteral(DOLPHIN_VERSION_STRING),
+        QStringLiteral(DOLPHIN_VERSION_STRING "-shirofin"),
 #endif
         i18nc("@title", "File Manager"),
         KAboutLicense::GPL,
