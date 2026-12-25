@@ -4,9 +4,28 @@
 
 <p align="center"><a href="README.md">English</a> · <strong>日本語</strong></p>
 
-## Kubuntuでも、Windowsでも、Macでも。いつものファイラーを使えます
+## Macで付けたタグの色を、WindowsでもKubuntuでも
 
-**Shirofin（シロフィン）** は、KDE Dolphinをベースにしたファイルマネージャーです。OSを行き来しても、左右の分割表示、タブ、フォルダーの移動をほぼ同じ画面と操作で使えます。
+Finderで「01 Brief」に赤、「05 Mixes」に青のタグを付けると、**Shirofin（シロフィン）の詳細表示**では、3つのOSで行全体に同じ色が付きます。ファイルもフォルダーも、色を目印に探せます。
+
+<table>
+  <tr><th width="33%">macOS</th><th width="33%">Windows</th><th width="33%">Kubuntu</th></tr>
+  <tr>
+    <td valign="top"><a href="docs/images/shirofin-tags-macos.png"><img src="docs/images/shirofin-tags-macos.png" width="100%" alt="macOS版Shirofinの詳細表示。上から赤、オレンジ、黄、緑、青、紫、グレー、タグなしの8フォルダー"></a></td>
+    <td valign="top"><a href="docs/images/shirofin-tags-windows.png"><img src="docs/images/shirofin-tags-windows.png" width="100%" alt="Windows版Shirofinの詳細表示。上から赤、オレンジ、黄、緑、青、紫、グレー、タグなしの8フォルダー"></a></td>
+    <td valign="top"><a href="docs/images/shirofin-tags-kubuntu.png"><img src="docs/images/shirofin-tags-kubuntu.png" width="100%" alt="Kubuntu版Shirofinの詳細表示。上から赤、オレンジ、黄、緑、青、紫、グレー、タグなしの8フォルダー"></a></td>
+  </tr>
+</table>
+
+画像をクリックすると拡大できます。Macで用意した7色のタグ情報をWindowsとKubuntuの同名フォルダーにコピーし、それぞれの実画面を撮影しました。最後の「08 Notes」はタグなしです。
+
+### 色が表示される条件
+
+SMB共有やDropboxでは、端末からFinderのタグ情報を読み取れる項目に色が付きます。Shirofinはタグの書き込みや同期を行いません。WindowsのDropboxでは、中のファイルがオンラインのみでも、フォルダー自体のタグ情報が端末に残っていれば、その色を表示できます。
+
+## 3つのOSで、使い慣れた分割表示を
+
+ShirofinはKDE Dolphinをベースにしたファイルマネージャーです。OSを行き来しても、左右の分割表示、タブ、フォルダーの移動をほぼ同じ画面と操作で使えます。
 
 <table>
   <tr><th width="33%">Kubuntu</th><th width="33%">Windows</th><th width="33%">macOS</th></tr>

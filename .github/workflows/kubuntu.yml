@@ -40,12 +40,13 @@ jobs:
           cd "$work/src"
           chmod -R u+w .
           JOBS=2 ./m-home/kubuntu/build.sh "$work"
+          cmake --build "$work/build" --target finderlabeldatatest --parallel 2
           for lang in en_US.UTF-8 ja_JP.UTF-8; do
             export LANG="$lang" LC_ALL="$lang" HOME="$work/$lang"
             mkdir "$HOME"
             xvfb-run -a dbus-run-session -- ctest --test-dir "$work/build" \
               --output-on-failure --no-tests=error --timeout 180 \
-              -R '^(kfileitemmodeltest|viewpropertiestest)$'
+              -R '^(finderlabeldatatest|kfileitemmodeltest|viewpropertiestest)$'
           done
           BUILD
           CONTAINER

@@ -4,9 +4,28 @@
 
 <p align="center"><strong>English</strong> · <a href="README.ja.md">日本語</a></p>
 
+## Finder tag colors on Mac, Windows and Kubuntu
+
+Tag **01 Brief** red and **05 Mixes** blue in Finder. In **Shirofin’s Details view**, the same colors highlight the entire row for each tagged file or folder on all three desktops.
+
+<table>
+  <tr><th width="33%">macOS</th><th width="33%">Windows</th><th width="33%">Kubuntu</th></tr>
+  <tr>
+    <td valign="top"><a href="docs/images/shirofin-tags-macos.png"><img src="docs/images/shirofin-tags-macos.png" width="100%" alt="Shirofin on macOS showing eight folders in order, red, orange, yellow, green, blue, purple, gray and untagged"></a></td>
+    <td valign="top"><a href="docs/images/shirofin-tags-windows.png"><img src="docs/images/shirofin-tags-windows.png" width="100%" alt="Shirofin on Windows showing eight folders in order, red, orange, yellow, green, blue, purple, gray and untagged"></a></td>
+    <td valign="top"><a href="docs/images/shirofin-tags-kubuntu.png"><img src="docs/images/shirofin-tags-kubuntu.png" width="100%" alt="Shirofin on Kubuntu showing eight folders in order, red, orange, yellow, green, blue, purple, gray and untagged"></a></td>
+  </tr>
+</table>
+
+Click any screenshot to enlarge it. We copied the tag metadata from the Mac to identically named sample folders on Windows and Kubuntu. Each screenshot shows seven colors and one untagged folder, **08 Notes**.
+
+### When do colors appear?
+
+For SMB shares and Dropbox, the device needs access to the Finder tag metadata. Shirofin reads existing tags without changing or syncing them. On Windows, even a Dropbox folder with online-only files can show its color if the folder’s own tags are available locally.
+
 ## One familiar file manager for Kubuntu, Windows and macOS
 
-**Shirofin** brings KDE Dolphin’s split view, tabs and folder navigation to all three desktops. Keep a familiar layout and use F3 to split the window on any of them.
+Shirofin brings KDE Dolphin’s split view, tabs and folder navigation to all three desktops.
 
 <table>
   <tr><th width="33%">Kubuntu</th><th width="33%">Windows</th><th width="33%">macOS</th></tr>

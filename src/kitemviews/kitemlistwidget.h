@@ -207,9 +207,7 @@ Q_SIGNALS:
     void roleEditingFinished(int index, const QByteArray &role, const QVariant &value);
 
 protected:
-#ifdef Q_OS_MACOS
     QColor macLabelBackground() const;
-#endif
     virtual void dataChanged(const SmallHash &current, const QSet<QByteArray> &roles = QSet<QByteArray>());
     virtual void visibleRolesChanged(const QList<QByteArray> &current, const QList<QByteArray> &previous);
     virtual void columnWidthChanged(const QByteArray &role, qreal current, qreal previous);

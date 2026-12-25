@@ -16,16 +16,14 @@
 
 #include "dolphindebug.h"
 #include "kfileitemmodel.h"
+#include "private/finderlabelreader.h"
 #include "private/kdirectorycontentscounter.h"
 #include "private/kpixmapmodifier.h"
 
 #include <algorithm>
 #ifdef Q_OS_MACOS
 #include "macos/directoryattributewatcher.h"
-#include "macos/macfilelabel.h"
 #include "macos/visiblefilewatcher.h"
-#include <QFutureWatcher>
-#include <QtConcurrentRun>
 #endif
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
 #include "private/kdirectorycontentscounterworker.h"
@@ -61,6 +59,9 @@
 #include <QScopedValueRollback>
 #include <QTimer>
 #include <chrono>
+#ifdef Q_OS_WIN
+#include <sys/stat.h>
+#endif
 
 using namespace std::chrono_literals;
 
@@ -209,14 +210,14 @@ KFileItemModelRolesUpdater::KFileItemModelRolesUpdater(KFileItemModel *model, QO
         attributes->update(directories, m_roles.contains("macLabel") ? paths : QSet<QString>());
     });
 
+#endif
+
     m_macLabelTimer = new QTimer(this);
     m_macLabelTimer->setSingleShot(true);
-    m_macLabelTimer->setInterval(100);
     connect(m_macLabelTimer, &QTimer::timeout, this, &KFileItemModelRolesUpdater::updateMacLabels);
     connect(m_model, &KFileItemModel::directoryRefreshing, this, [this]() {
         invalidateMacLabels();
     });
-#endif
 
     m_recentlyChangedItemsTimer = new QTimer(this);
     m_recentlyChangedItemsTimer->setSingleShot(true);
@@ -425,9 +426,9 @@ void KFileItemModelRolesUpdater::setRoles(const QSet<QByteArray> &roles)
             }
         }
 
-#ifdef Q_OS_MACOS
         m_pendingMacLabelRows.clear();
         m_macLabelRows.clear();
+#ifdef Q_OS_MACOS
         if (roles.contains("macLabel") != m_roles.contains("macLabel")) {
             m_visibleFileWatchTimer->start();
         }
@@ -552,7 +553,6 @@ void KFileItemModelRolesUpdater::slotItemsRemoved(const KItemRangeList &itemRang
 
     const bool allItemsRemoved = (m_model->count() == 0);
 
-#ifdef Q_OS_MACOS
     const auto wasRemoved = [this](const QUrl &url) {
         return m_model->index(url) < 0;
     };
@@ -560,7 +560,6 @@ void KFileItemModelRolesUpdater::slotItemsRemoved(const KItemRangeList &itemRang
         return wasRemoved(row.key());
     });
     m_pendingMacLabelRows.removeIf(wasRemoved);
-#endif
 
 #if HAVE_BALOO
     if (m_balooFileMonitor) {
@@ -643,17 +642,12 @@ void KFileItemModelRolesUpdater::slotItemsMoved(KItemRange itemRange, const QLis
 
 void KFileItemModelRolesUpdater::slotItemsChanged(const KItemRangeList &itemRanges, const QSet<QByteArray> &roles)
 {
-#ifndef Q_OS_MACOS
-    Q_UNUSED(roles)
-#endif
-
     // Ignore changes this updater applied itself through setModelData(); they
     // are already resolved and must not trigger another round of resolving.
     if (m_applyingChangesToModel) {
         return;
     }
 
-#ifdef Q_OS_MACOS
     if (roles.contains("macLabel")) {
         const auto wasChanged = [this, &itemRanges](const QUrl &url) {
             const int index = m_model->index(url);
@@ -665,13 +659,16 @@ void KFileItemModelRolesUpdater::slotItemsChanged(const KItemRangeList &itemRang
                            return index >= range.index && index < range.index + range.count;
                        });
         };
-        m_macLabelRows.removeIf([&wasChanged](const QHash<QUrl, bool>::iterator &row) {
-            return wasChanged(row.key());
-        });
+        for (auto row = m_macLabelRows.begin(); row != m_macLabelRows.end(); ++row) {
+            if (wasChanged(row.key())) {
+                row.value() = true;
+            }
+        }
         m_pendingMacLabelRows.removeIf(wasChanged);
         scheduleMacLabels();
     }
 
+#ifdef Q_OS_MACOS
     // A refresh may turn an online-only entry into a regular local file,
     // or replace an item without inserting a row. Do not postpone an active scan.
     if (!m_visibleFileWatchTimer->isActive()) {
@@ -1095,9 +1092,7 @@ void KFileItemModelRolesUpdater::startUpdating(bool keepPreviewJob)
         return;
     }
 
-#ifdef Q_OS_MACOS
     scheduleMacLabels();
-#endif
 
     if (m_finishedItems.count() == m_model->count()) {
         // All roles have been resolved already.
@@ -1145,11 +1140,10 @@ void KFileItemModelRolesUpdater::startUpdating(bool keepPreviewJob)
     }
 }
 
-#ifdef Q_OS_MACOS
 void KFileItemModelRolesUpdater::scheduleMacLabels()
 {
-    if (m_state != Paused && m_roles.contains("macLabel") && !m_macLabelTimer->isActive() && !m_readingMacLabels) {
-        m_macLabelTimer->start();
+    if (m_state != Paused && m_roles.contains("macLabel") && !m_readingMacLabels && (!m_macLabelTimer->isActive() || m_macLabelTimer->remainingTime() > 100)) {
+        m_macLabelTimer->start(100);
     }
 }
 
@@ -1185,16 +1179,47 @@ void KFileItemModelRolesUpdater::updateMacLabels()
         it = m_macLabelRows.erase(it);
         SmallHash data;
         data.insert("macLabel", QVariant());
-        setModelData(index, data);
+        if (index >= 0) {
+            setModelData(index, data);
+        }
     }
 
-    constexpr int batchSize = 24;
+    const QUrl directory = m_model->directory();
+    if (directory == m_labelRetryDirectory && !m_labelRetry.hasExpired()) {
+        m_macLabelTimer->start(int(m_labelRetry.remainingTime()));
+        return;
+    }
+    // Mounted network drives also use file: URLs. Never probe the
+    // filesystem on the GUI thread to distinguish them from local files.
+    constexpr int batchSize = 6;
     QList<QUrl> urls;
     const int last = qMin(m_lastVisibleIndex, m_model->count() - 1);
-    for (int index = m_firstVisibleIndex; index <= last && urls.size() < batchSize; ++index) {
+    for (int index = qMax(0, m_firstVisibleIndex); index <= last && urls.size() < batchSize; ++index) {
         const auto item = m_model->fileItem(index);
         const auto url = item.url();
-        if (url.isLocalFile() && !isOnlineOnly(item) && m_macLabelRows.value(url, true) && !Dolphin::isProtectedHomeFolder(item)) {
+        if (!m_macLabelRows.value(url, true)) {
+            continue;
+        }
+        if (isOnlineOnly(item)) {
+#ifdef Q_OS_WIN
+            // Folder tag streams have their own no-recall reader. Use only
+            // listing metadata here. Preview and child-count rules stay strict.
+            if (!item.isLocalFile() || item.isLink() || item.entry().numberValue(KIO::UDSEntry::UDS_FILE_TYPE) != S_IFDIR) {
+                continue;
+            }
+#else
+            continue;
+#endif
+        }
+#ifdef Q_OS_MACOS
+        if (Dolphin::isProtectedHomeFolder(item)) {
+            continue;
+        }
+#endif
+        if (!url.isLocalFile() && (item.isLink() || (!item.isDir() && !item.isRegularFile()))) {
+            continue;
+        }
+        if (FinderLabelReader::supports(url) && (urls.isEmpty() || urls.first().scheme() == url.scheme())) {
             urls.append(url);
         }
     }
@@ -1204,29 +1229,35 @@ void KFileItemModelRolesUpdater::updateMacLabels()
 
     m_readingMacLabels = true;
     m_pendingMacLabelRows = QSet<QUrl>(urls.cbegin(), urls.cend());
-    auto *watcher = new QFutureWatcher<QList<int>>(this);
-    connect(watcher, &QFutureWatcher<QList<int>>::finished, this, [this, watcher, urls]() {
-        const auto colors = watcher->result();
-        watcher->deleteLater();
-        for (qsizetype i = 0; i < urls.size(); ++i) {
+    FinderLabelReader::read(this, urls, [this, directory, urls](const QList<int> &colors, int retryAfterMs) {
+        if (retryAfterMs > 0) {
+            m_labelRetryDirectory = directory;
+            m_labelRetry = QDeadlineTimer(retryAfterMs);
+        }
+        for (qsizetype i = 0; i < colors.size(); ++i) {
             const auto &url = urls.at(i);
             if (!m_pendingMacLabelRows.remove(url)) {
                 continue;
             }
             const int index = m_model->index(url);
-            if (index >= m_firstVisibleIndex && index <= m_lastVisibleIndex) {
+            if (index >= 0 && index >= m_firstVisibleIndex && index <= m_lastVisibleIndex) {
                 m_macLabelRows.insert(url, false);
                 SmallHash data;
                 data.insert("macLabel", colors.at(i));
                 setModelData(index, data);
             }
         }
+        m_pendingMacLabelRows.clear();
         m_readingMacLabels = false;
-        scheduleMacLabels();
+        if (!retryAfterMs && m_state != Paused && m_roles.contains("macLabel") && directory == m_model->directory()) {
+            // Yield to input between batches without charging the initial
+            // scroll debounce again for every six visible rows.
+            m_macLabelTimer->start(0);
+        } else {
+            scheduleMacLabels();
+        }
     });
-    watcher->setFuture(QtConcurrent::run(MacFileLabel::read, urls));
 }
-#endif
 
 void KFileItemModelRolesUpdater::updateVisibleIcons()
 {

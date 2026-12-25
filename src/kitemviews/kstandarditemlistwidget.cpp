@@ -425,12 +425,10 @@ void KStandardItemListWidget::paint(QPainter *painter, const QStyleOptionGraphic
     painter->setFont(m_nameFont);
     QColor nameColor = textColor(*widget);
     QColor infoColor = m_additionalInfoTextColor;
-#ifdef Q_OS_MACOS
     if (macLabelBackground().isValid()) {
         nameColor = Qt::white;
         infoColor = Qt::white;
     }
-#endif
     painter->setPen(nameColor);
     const TextInfo *textInfo = m_textInfo.value("text");
 

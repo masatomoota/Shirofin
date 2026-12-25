@@ -9,6 +9,10 @@ include(ECMAddTests)
 
 include(FindGem)  # For servicemenutest, see bottom of this file
 
+ecm_add_test(finderlabeldatatest.cpp ../kitemviews/private/finderlabeldata.cpp
+    TEST_NAME finderlabeldatatest
+    LINK_LIBRARIES Qt6::Test)
+
 # KItemSetTest
 ecm_add_test(kitemsettest.cpp LINK_LIBRARIES dolphinprivate Qt6::Test)
 

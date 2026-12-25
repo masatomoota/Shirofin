@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "macfilelabel.h"
+#include "mountedsmb.h"
+
+#include <QThread>
 
 #include <QDir>
 #include <QFile>
@@ -56,17 +59,20 @@ int firstColoredTag(const UInt8 *bytes, qsizetype length)
     return color;
 }
 
-int readPath(const QString &path, const QStringList &remoteMounts)
+int readPath(const QString &path, const struct statfs *mounts, int count)
 {
     // These system paths are aliases for local directories. Reject other
     // symlinks in any part of the path, including races after the first check.
     const bool systemAlias = path.startsWith(QLatin1String("/var/")) || path.startsWith(QLatin1String("/tmp/")) || path.startsWith(QLatin1String("/etc/"));
     const auto absolutePath = QDir::cleanPath(systemAlias ? QStringLiteral("/private") + path : path);
-    const bool remote = std::any_of(remoteMounts.cbegin(), remoteMounts.cend(), [&absolutePath](const QString &mount) {
-        return mount == QLatin1String("/") || absolutePath == mount || absolutePath.startsWith(mount + QLatin1Char('/'));
+    const auto mount = Dolphin::matchingMountIndex(absolutePath, count, [mounts](qsizetype i) {
+        return QFile::decodeName(mounts[i].f_mntonname);
     });
-    if (remote) {
-        return 0;
+    if (mount >= 0) {
+        const auto &fs = mounts[mount];
+        if (std::strcmp(fs.f_fstypename, "autofs") == 0 || (!(fs.f_flags & MNT_LOCAL) && std::strcmp(fs.f_fstypename, "smbfs") != 0)) {
+            return 0;
+        }
     }
     const auto name = QFile::encodeName(absolutePath);
     struct attrlist attributes{};
@@ -103,27 +109,20 @@ int readPath(const QString &path, const QStringList &remoteMounts)
 }
 }
 
-QList<int> MacFileLabel::read(const QList<QUrl> &urls)
+void MacFileLabel::read(const QList<QUrl> &urls, const std::function<void(int)> &report)
 {
     // Use the kernel's mount table without sending a request to any volume.
     struct statfs *mounts = nullptr;
     const int count = getmntinfo_r_np(&mounts, MNT_NOWAIT);
     if (count <= 0) {
-        return QList<int>(urls.size(), 0);
+        for (qsizetype i = 0; i < urls.size(); ++i) {
+            report(0);
+        }
+        return;
     }
 
-    QStringList remoteMounts;
-    for (int i = 0; i < count; ++i) {
-        if (!(mounts[i].f_flags & MNT_LOCAL) || std::strcmp(mounts[i].f_fstypename, "autofs") == 0) {
-            remoteMounts.append(QFile::decodeName(mounts[i].f_mntonname));
-        }
+    for (qsizetype i = 0; i < urls.size() && !QThread::currentThread()->isInterruptionRequested(); ++i) {
+        report(readPath(urls.at(i).toLocalFile(), mounts, count));
     }
     std::free(mounts);
-
-    QList<int> labels;
-    labels.reserve(urls.size());
-    for (const auto &url : urls) {
-        labels.append(readPath(url.toLocalFile(), remoteMounts));
-    }
-    return labels;
 }

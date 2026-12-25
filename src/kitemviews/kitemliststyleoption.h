@@ -35,6 +35,8 @@ public:
     bool neutralInactiveSelection;
     /// Only the main macOS details list, excluding the tree panel and column panes.
     bool macDetailsView = false;
+    /// Main details list where Finder label colors are rendered on every platform.
+    bool finderLabelView = false;
 
     /// Leading inset inside the name column, in logical pixels.
     int detailsNameInset() const

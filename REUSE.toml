@@ -70,6 +70,19 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Shirofin contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
 
+# Finder tag reader and its regression tests retain their SPDX license headers.
+[[annotations]]
+path = [
+    "src/kitemviews/private/finderlabelbatch.h",
+    "src/kitemviews/private/finderlabeldata.cpp",
+    "src/kitemviews/private/finderlabeldata.h",
+    "src/kitemviews/private/finderlabelreader.cpp",
+    "src/kitemviews/private/finderlabelreader.h",
+    "src/tests/finderlabeldatatest.cpp",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Shirofin contributors"
+
 # Screenshots of Dolphin with new demo files and illustrations.
 [[annotations]]
 path = ["docs/images/shirofin-*.png"]

@@ -101,10 +101,9 @@ QVariant KItemListWidget::value(const QByteArray &key) const
     return m_data.value(key);
 }
 
-#ifdef Q_OS_MACOS
 QColor KItemListWidget::macLabelBackground() const
 {
-    if (!m_styleOption.macDetailsView || m_selected || m_clickHighlighted || !m_editedRole.isEmpty()) {
+    if (!m_styleOption.finderLabelView || m_selected || m_clickHighlighted || !m_editedRole.isEmpty()) {
         return {};
     }
 
@@ -117,16 +116,13 @@ QColor KItemListWidget::macLabelBackground() const
     }
     return QColor::fromRgb(colors[label - 1]);
 }
-#endif
 
 void KItemListWidget::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
 {
     Q_UNUSED(option)
 
-    QColor backgroundColor;
-#ifdef Q_OS_MACOS
-    backgroundColor = macLabelBackground();
-#endif
+    const QColor labelColor = macLabelBackground();
+    QColor backgroundColor = labelColor;
     if (!backgroundColor.isValid() && m_alternateBackground) {
         backgroundColor = m_styleOption.palette.color(QPalette::AlternateBase);
         if (!widget->hasFocus()) {
@@ -143,7 +139,7 @@ void KItemListWidget::paint(QPainter *painter, const QStyleOptionGraphicsItem *o
 
     if (backgroundColor.isValid()) {
         const QRectF row(QPointF{}, size());
-        if (m_styleOption.macDetailsView) {
+        if (m_styleOption.macDetailsView || labelColor.isValid()) {
             // Keep a small gutter and a gap between adjacent rows, even with identical tags.
             const QRectF band = row.adjusted(3, 1, -3, -1);
             painter->save();

@@ -24,10 +24,13 @@
 #include <QAccessible>
 #ifdef Q_OS_MACOS
 #include <QFile>
-#include <QGraphicsView>
 #include <sys/xattr.h>
 #endif
+#include <QGraphicsView>
 #include <QGuiApplication>
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
 #include <QImage>
 #include <QScopeGuard>
 #include <QSignalSpy>
@@ -64,6 +67,9 @@ private Q_SLOTS:
     void testZoomLevelIsClamped();
 
     void testCompactSpacingFitsTheItemsCloser();
+
+    void testFinderLabelRenderingUsesMacLabelRole();
+    void testFinderLabelSamples();
 
 #ifdef Q_OS_MACOS
     void testMacDetailsFinderLabelBackground_data();
@@ -230,6 +236,194 @@ void DolphinItemListViewTest::testCompactSpacingFitsTheItemsCloser()
     QCOMPARE(m_view->itemSize(), normalSize);
     QVERIFY(m_view->styleOption().horizontalMargin < normalOption.horizontalMargin);
     QVERIFY(m_view->styleOption().verticalMargin < normalOption.verticalMargin);
+}
+
+void DolphinItemListViewTest::testFinderLabelRenderingUsesMacLabelRole()
+{
+    m_testDir = std::make_unique<TestDir>();
+    QVERIFY(m_testDir->isValid());
+    m_testDir->createFiles({QStringLiteral("tagged.txt"), QStringLiteral("plain.txt")});
+
+    m_container = std::make_unique<KItemListContainer>(m_controller);
+    m_controller = nullptr;
+#ifndef QT_NO_ACCESSIBILITY
+    m_view->setAccessibleParentsObject(m_container.get());
+#endif
+    m_view->setViewMode(DolphinView::DetailsView);
+    m_view->setHeaderVisible(true);
+    m_view->setVisibleRoles({"text"});
+    m_view->setAlternateBackgrounds(false);
+    m_view->setHighlightEntireRow(true);
+    m_container->resize(640, 240);
+    m_container->show();
+    QVERIFY(QTest::qWaitForWindowExposed(m_container.get()));
+    QVERIFY(m_view->styleOption().finderLabelView);
+    QVERIFY(m_model->roles().contains("macLabel"));
+    m_model->loadDirectory(m_testDir->url());
+    QTRY_COMPARE(m_model->count(), 2);
+
+    const int taggedIndex = m_model->index(QUrl::fromLocalFile(m_testDir->filePath(QStringLiteral("tagged.txt"))));
+    const int plainIndex = m_model->index(QUrl::fromLocalFile(m_testDir->filePath(QStringLiteral("plain.txt"))));
+    QVERIFY(taggedIndex >= 0 && plainIndex >= 0);
+    QTRY_COMPARE(m_model->data(plainIndex).value("macLabel"), QVariant(0));
+
+    // Keep the roles updater paused while the synthetic value is rendered. The
+    // source file remains untagged, so a later filesystem refresh would replace it.
+    m_view->beginTransaction();
+    auto endTransaction = qScopeGuard([this] {
+        m_view->endTransaction();
+    });
+    SmallHash labelData;
+    labelData.insert("macLabel", 1);
+    QVERIFY(m_model->setData(taggedIndex, labelData));
+    QTRY_COMPARE(m_model->data(taggedIndex).value("macLabel").toInt(), 1);
+
+    auto *graphics = qobject_cast<QGraphicsView *>(m_container->viewport());
+    QVERIFY(graphics);
+    const auto sample = [this, graphics](int index) {
+        const QPointF scenePoint =
+            m_view->mapToScene(QPointF(m_view->itemRect(index).left() + m_view->itemRect(index).width() * 0.75, m_view->itemRect(index).center().y()));
+        const QImage image = graphics->viewport()->grab().toImage();
+        const QPoint pixel = (QPointF(graphics->mapFromScene(scenePoint)) * image.devicePixelRatio()).toPoint();
+        return image.rect().contains(pixel) ? image.pixelColor(pixel) : QColor();
+    };
+    QTRY_COMPARE(sample(taggedIndex), QColor::fromRgb(0x626268));
+    const QColor tagged = sample(taggedIndex);
+    QVERIFY(tagged != sample(plainIndex));
+
+    KItemSet selectedItems;
+    selectedItems.insert(taggedIndex);
+    m_container->controller()->selectionManager()->setSelectedItems(selectedItems);
+    QTRY_VERIFY(sample(taggedIndex) != tagged);
+
+    m_view->endTransaction();
+    endTransaction.dismiss();
+    m_view->setItemLayout(KStandardItemListView::IconsLayout);
+    QVERIFY(!m_view->styleOption().finderLabelView);
+    QVERIFY(!m_model->roles().contains("macLabel"));
+}
+
+// Optional interoperability smoke test. Pass a dedicated directory of tagged
+// samples. Nothing is created, modified, pinned or downloaded by this test.
+void DolphinItemListViewTest::testFinderLabelSamples()
+{
+    const auto root = qEnvironmentVariable("SHIROFIN_LABEL_SAMPLES");
+    if (root.isEmpty()) {
+        QSKIP("Set SHIROFIN_LABEL_SAMPLES to a folder containing the Finder label fixtures");
+    }
+    const auto base = root.startsWith(QLatin1String("smb://")) ? QUrl(root) : QUrl::fromLocalFile(root);
+    const bool extraFolders = qEnvironmentVariableIsSet("SHIROFIN_LABEL_SAMPLES_EXTRA_FOLDERS");
+    m_container = std::make_unique<KItemListContainer>(m_controller);
+    m_controller = nullptr;
+#ifndef QT_NO_ACCESSIBILITY
+    m_view->setAccessibleParentsObject(m_container.get());
+#endif
+    m_view->setViewMode(DolphinView::DetailsView);
+    m_view->setHeaderVisible(true);
+    m_view->setVisibleRoles({"text"});
+    m_view->setAlternateBackgrounds(false);
+    m_view->setHighlightEntireRow(true);
+    m_container->resize(640, 420);
+    m_container->show();
+    QVERIFY(QTest::qWaitForWindowExposed(m_container.get()));
+    QVERIFY(m_view->styleOption().finderLabelView);
+    QVERIFY(m_model->roles().contains("macLabel"));
+    m_model->loadDirectory(base);
+    QTRY_VERIFY(m_model->count() >= (extraFolders ? 6 : 4));
+    auto *graphics = qobject_cast<QGraphicsView *>(m_container->viewport());
+    QVERIFY(graphics);
+    QMap<QString, int> expected{{QStringLiteral("RedFolder"), 6},
+                                {QStringLiteral("Blue.txt"), 4},
+                                {QStringLiteral("GreenOnly.txt"), 2},
+                                {QStringLiteral("Plain.txt"), 0}};
+#ifdef Q_OS_WIN
+    const bool dropboxOnlineOnly = qEnvironmentVariableIsSet("SHIROFIN_LABEL_SAMPLES_WINDOWS_DROPBOX_ONLINE_ONLY");
+    if (dropboxOnlineOnly) {
+        QVERIFY2(base.isLocalFile(), "The Dropbox online-only override applies only to local Windows samples");
+        expected[QStringLiteral("Blue.txt")] = 0;
+        expected[QStringLiteral("GreenOnly.txt")] = 0;
+    }
+#else
+    QVERIFY2(!qEnvironmentVariableIsSet("SHIROFIN_LABEL_SAMPLES_WINDOWS_DROPBOX_ONLINE_ONLY"),
+             "SHIROFIN_LABEL_SAMPLES_WINDOWS_DROPBOX_ONLINE_ONLY is only valid for the Windows Dropbox fixture");
+#endif
+    const QRgb palette[] = {0,
+                            qRgb(0x62, 0x62, 0x68),
+                            qRgb(0x23, 0x69, 0x3d),
+                            qRgb(0x7f, 0x42, 0x8d),
+                            qRgb(0x12, 0x5f, 0x93),
+                            qRgb(0x71, 0x60, 0x06),
+                            qRgb(0xaa, 0x33, 0x39),
+                            qRgb(0x90, 0x4d, 0x15)};
+    if (extraFolders) {
+        expected.insert(QStringLiteral("BlueFolder"), 4);
+        expected.insert(QStringLiteral("GreenFolder"), 2);
+    }
+    const auto optionalResident = QUrl(base.adjusted(QUrl::StripTrailingSlash).toString() + QStringLiteral("/WinResident.txt"));
+    if (m_model->index(optionalResident) >= 0) {
+        expected.insert(QStringLiteral("WinResident.txt"), 3);
+    }
+    QSet<QRgb> labelColors;
+    for (int label = 1; label <= 7; ++label) {
+        labelColors.insert(palette[label]);
+    }
+    for (auto it = expected.cbegin(); it != expected.cend(); ++it) {
+        const auto url = base.adjusted(QUrl::StripTrailingSlash).toString() + QLatin1Char('/') + it.key();
+        const auto itemUrl = QUrl(url);
+        const int row = m_model->index(itemUrl);
+        QVERIFY2(row >= 0, qPrintable(QStringLiteral("Missing required Finder label sample: %1").arg(it.key())));
+#ifdef Q_OS_WIN
+        DWORD attrs = INVALID_FILE_ATTRIBUTES;
+        if (itemUrl.isLocalFile()) {
+            const QString path = QDir::toNativeSeparators(itemUrl.toLocalFile());
+            attrs = GetFileAttributesW(reinterpret_cast<LPCWSTR>(path.utf16()));
+            QVERIFY(attrs != INVALID_FILE_ATTRIBUTES);
+        }
+#endif
+        const bool onlineOnly = m_model->fileItem(row).entry().stringValue(KIO::UDSEntry::UDS_EXTRA_END) == QLatin1String("m-home/online-only");
+        QVariant expectedRole(it.value());
+#ifdef Q_OS_WIN
+        const bool cloudSample = it.key() == QLatin1String("Blue.txt") || it.key() == QLatin1String("GreenOnly.txt") || it.key() == QLatin1String("Plain.txt");
+        if (itemUrl.isLocalFile() && dropboxOnlineOnly && cloudSample) {
+            QVERIFY(attrs & FILE_ATTRIBUTE_OFFLINE);
+            expectedRole = onlineOnly ? QVariant() : QVariant(0);
+        } else if (itemUrl.isLocalFile() && (attrs & FILE_ATTRIBUTE_DIRECTORY)) {
+            if (qEnvironmentVariableIsSet("SHIROFIN_LABEL_SAMPLES_OFFLINE_FOLDERS")) {
+                QVERIFY(attrs & FILE_ATTRIBUTE_OFFLINE);
+            }
+        } else {
+            QVERIFY(!onlineOnly);
+            if (itemUrl.isLocalFile()) {
+                QVERIFY2(!(attrs & FILE_ATTRIBUTE_OFFLINE), qPrintable(QStringLiteral("Unexpected offline sample: %1").arg(it.key())));
+            }
+        }
+#else
+        QVERIFY2(!onlineOnly, qPrintable(QStringLiteral("Unexpected online-only sample: %1").arg(it.key())));
+#endif
+        QTRY_COMPARE(m_model->data(row).value("macLabel"), expectedRole);
+#ifdef Q_OS_WIN
+        if (itemUrl.isLocalFile() && (attrs & FILE_ATTRIBUTE_DIRECTORY)) {
+            const auto path = QDir::toNativeSeparators(itemUrl.toLocalFile()).toStdWString();
+            QCOMPARE(GetFileAttributesW(path.c_str()), attrs);
+            if (onlineOnly) {
+                QVERIFY(!m_model->data(row).contains("count"));
+            }
+        }
+#endif
+        const auto sample = [this, graphics, row]() {
+            const auto rect = m_view->itemRect(row);
+            const auto point = m_view->mapToScene(QPointF(rect.left() + rect.width() * 0.75, rect.center().y()));
+            const auto image = graphics->viewport()->grab().toImage();
+            const auto pixel = (QPointF(graphics->mapFromScene(point)) * image.devicePixelRatio()).toPoint();
+            return image.rect().contains(pixel) ? image.pixelColor(pixel) : QColor();
+        };
+        if (it.value() > 0) {
+            QTRY_COMPARE(sample(), QColor::fromRgb(palette[it.value()]));
+        } else {
+            QTRY_VERIFY(sample().isValid());
+            QVERIFY2(!labelColors.contains(sample().rgb()), qPrintable(QStringLiteral("Unexpected Finder label color on %1").arg(it.key())));
+        }
+    }
 }
 
 #ifdef Q_OS_MACOS

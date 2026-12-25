@@ -89,6 +89,8 @@ target_sources(dolphinprivate PRIVATE
     kitemviews/kstandarditemlistgroupheader.cpp
     kitemviews/kstandarditemlistwidget.cpp
     kitemviews/kstandarditemlistview.cpp
+    kitemviews/private/finderlabeldata.cpp
+    kitemviews/private/finderlabelreader.cpp
     kitemviews/private/kdirectorycontentscounter.cpp
     kitemviews/private/kdirectorycontentscounterworker.cpp
     kitemviews/private/kfileitemclipboard.cpp
@@ -611,7 +613,7 @@ endif()
 
 if(APPLE)
     # Mac releases are numbered independently of the Windows package.
-    set(M_HOME_MACOS_REVISION 14)
+    set(M_HOME_MACOS_REVISION 15)
     target_compile_definitions(dolphin PRIVATE M_HOME_MACOS_REVISION="${M_HOME_MACOS_REVISION}")
     math(EXPR mhome_release_month "${PROJECT_VERSION_MAJOR} * 100 + ${PROJECT_VERSION_MINOR}")
     set(mhome_bundle_build "${mhome_release_month}.${PROJECT_VERSION_PATCH}.${M_HOME_MACOS_REVISION}")

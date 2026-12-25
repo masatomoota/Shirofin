@@ -287,6 +287,7 @@ void DolphinItemListView::updateGridSize()
 #ifdef Q_OS_MACOS
     option.macDetailsView = m_viewMode == DolphinView::DetailsView && itemLayout() == KFileItemListView::DetailsLayout;
 #endif
+    option.finderLabelView = m_viewMode == DolphinView::DetailsView && itemLayout() == KFileItemListView::DetailsLayout;
     beginTransaction();
     setStyleOption(option);
     setItemSize(QSizeF(itemWidth, itemHeight));

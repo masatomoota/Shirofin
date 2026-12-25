@@ -498,12 +498,10 @@ bool KFileItemModel::setData(int index, const SmallHash &values)
         url = url.adjusted(QUrl::RemoveFilename);
         url.setPath(url.path() + currentValues["text"].toString());
         m_itemData[index]->item.setUrl(url);
-#ifdef Q_OS_MACOS
         if (m_requestRole[MacLabelRole]) {
             currentValues.remove("macLabel");
             changedRoles.insert("macLabel");
         }
-#endif
         m_items.insert(url, index);
 
         if (!changedRoles.contains("url")) {
@@ -1774,12 +1772,13 @@ void KFileItemModel::slotRefreshItems(const QList<QPair<KFileItem, KFileItem>> &
             // Keep old values as long as possible if they could not retrieved synchronously yet.
             // The update of the values will be done asynchronously by KFileItemModelRolesUpdater.
             ItemData *const itemData = m_itemData.at(indexForItem);
-#ifdef Q_OS_MACOS
             if (m_requestRole[MacLabelRole]) {
-                itemData->values.remove("macLabel");
+                // Retain the displayed value during a same-path metadata refresh.
+                if (oldItem.url() != newItem.url() || newItem.entry().stringValue(KIO::UDSEntry::UDS_EXTRA_END) == QLatin1String("m-home/online-only")) {
+                    itemData->values.remove("macLabel");
+                }
                 changedRoles.insert("macLabel");
             }
-#endif
             const SmallHash newData = retrieveData(newItem, itemData->parent);
             for (const auto &[role, value] : newData) {
                 if (itemData->values.value(role) != value) {
@@ -2060,10 +2059,8 @@ void KFileItemModel::removeItems(const KItemRangeList &itemRanges, RemoveItemsBe
         for (int index = range.index; index < range.index + range.count; ++index) {
             if (behavior == DeleteItemData || (behavior == DeleteItemDataIfUnfiltered && !m_filteredItems.contains(m_itemData.at(index)->item))) {
                 delete m_itemData.at(index);
-#ifdef Q_OS_MACOS
             } else if (m_requestRole[MacLabelRole]) {
                 m_itemData.at(index)->values.remove("macLabel");
-#endif
             }
 
             m_itemData[index] = nullptr;
@@ -2323,9 +2320,7 @@ KFileItemModel::RoleType KFileItemModel::typeForRole(const QByteArray &role) con
         roles.insert("isExpanded", IsExpandedRole);
         roles.insert("isExpandable", IsExpandableRole);
         roles.insert("expandedParentsCount", ExpandedParentsCountRole);
-#ifdef Q_OS_MACOS
         roles.insert("macLabel", MacLabelRole);
-#endif
 
         Q_ASSERT(roles.count() == RolesCount);
     }
@@ -2353,9 +2348,7 @@ QByteArray KFileItemModel::roleForType(RoleType roleType) const
         roles.insert(IsExpandedRole, "isExpanded");
         roles.insert(IsExpandableRole, "isExpandable");
         roles.insert(ExpandedParentsCountRole, "expandedParentsCount");
-#ifdef Q_OS_MACOS
         roles.insert(MacLabelRole, "macLabel");
-#endif
 
         Q_ASSERT(roles.count() == RolesCount);
     };

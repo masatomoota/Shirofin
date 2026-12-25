@@ -268,11 +268,9 @@ void KFileItemListView::onVisibleRolesChanged(const QList<QByteArray> &current, 
 void KFileItemListView::onStyleOptionChanged(const KItemListStyleOption &current, const KItemListStyleOption &previous)
 {
     KStandardItemListView::onStyleOptionChanged(current, previous);
-#ifdef Q_OS_MACOS
-    if (current.macDetailsView != previous.macDetailsView && m_modelRolesUpdater) {
+    if (current.finderLabelView != previous.finderLabelView && m_modelRolesUpdater) {
         applyRolesToModel();
     }
-#endif
     triggerIconSizeUpdate();
 }
 
@@ -456,11 +454,9 @@ void KFileItemListView::applyRolesToModel()
     roles.insert("isDir");
     roles.insert("isLink");
     roles.insert("isHidden");
-#ifdef Q_OS_MACOS
-    if (styleOption().macDetailsView) {
+    if (styleOption().finderLabelView) {
         roles.insert("macLabel");
     }
-#endif
     if (supportsItemExpanding()) {
         roles.insert("isExpanded");
         roles.insert("isExpandable");

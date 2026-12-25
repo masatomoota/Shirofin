@@ -386,9 +386,7 @@ private:
         IsExpandedRole,
         IsExpandableRole,
         ExpandedParentsCountRole,
-#ifdef Q_OS_MACOS
         MacLabelRole,
-#endif
         // Mandatory last entry:
         RolesCount
     };

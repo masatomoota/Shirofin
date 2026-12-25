@@ -99,7 +99,7 @@ jobs:
           -DBUILD_TESTING=ON
 
       - name: Build Dolphin and Windows regression tests
-        run: cmake --build build-win --target dolphin windowsprofiletest windowsheiftest windowsziptest --parallel 2
+        run: cmake --build build-win --target dolphin finderlabeldatatest windowsprofiletest windowsheiftest windowsziptest --parallel 2
 
       - name: Run Windows regression tests
         run: |
@@ -108,4 +108,4 @@ jobs:
           export QT_PLUGIN_PATH="$(cygpath -m /ucrt64/share/qt6/plugins)"
           export QT_QPA_PLATFORM=offscreen
           export DBUS_SESSION_BUS_ADDRESS=disabled:
-          ctest --test-dir build-win --output-on-failure --no-tests=error --timeout 180 -R '^(windowsprofiletest|windowsheiftest|windowsziptest)$'
+          ctest --test-dir build-win --output-on-failure --no-tests=error --timeout 180 -R '^(finderlabeldatatest|windowsprofiletest|windowsheiftest|windowsziptest)$'

@@ -15,6 +15,7 @@
 #include "config-dolphin.h"
 #include <KFileItem>
 
+#include <QDeadlineTimer>
 #include <QElapsedTimer>
 #include <QHash>
 #include <QObject>
@@ -274,11 +275,9 @@ private:
      */
     void startUpdating(bool keepPreviewJob = false);
 
-#ifdef Q_OS_MACOS
     void scheduleMacLabels();
     void updateMacLabels();
     void invalidateMacLabels(const QSet<QString> &paths = {});
-#endif
 
     /**
      * Loads the icons for the visible items. After 200 ms, the function
@@ -409,11 +408,13 @@ private:
     qreal m_devicePixelRatio;
 #ifdef Q_OS_MACOS
     QTimer *m_visibleFileWatchTimer = nullptr;
+#endif
     QTimer *m_macLabelTimer = nullptr;
     bool m_readingMacLabels = false;
+    QUrl m_labelRetryDirectory;
+    QDeadlineTimer m_labelRetry;
     QHash<QUrl, bool> m_macLabelRows; // Resolved rows, with true marking a pending recheck.
     QSet<QUrl> m_pendingMacLabelRows;
-#endif
     int m_firstVisibleIndex;
     int m_lastVisibleIndex;
     int m_maximumVisibleItems;
